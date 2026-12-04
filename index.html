@@ -1,10 +1,4 @@
-<!doctype html><html><head>
-<meta name="robots" content="noindex, nofollow">
-<script>
-/* version GitHub : hors de Claude, les téléchargements passent par le navigateur */
-if(!window.claude){window.claude={use:async n=>n==='downloads'?{save:async o=>{const d=o.data instanceof Blob?o.data:new Blob([o.data],{type:/\.html?$/i.test(o.filename)?'text/html':'application/octet-stream'});const u=URL.createObjectURL(d);const a=document.createElement('a');a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}}:null}}
-</script>
-<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Proposition client</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
@@ -1945,10 +1939,15 @@ const dirTerms=()=>{const r=[];for(let m=1;m<=96;m++)r.push(m);return r};
 const dirDate=()=>new Date().toLocaleDateString('fr-CA',{year:'numeric',month:'long',day:'numeric'});
 const dirKm=v=>{const s=String(v||'').trim();if(!s)return '';if(/^[\d\s.,]+$/.test(s)){const n=parseFloat(s.replace(/[\s.,]/g,''));if(isFinite(n))return n.toLocaleString('fr-CA')+' km'}return s};
 const dirT=v=>v?v+' mois':'Non inclus';
+/* préparé par : choix gardé dans ce navigateur, même quand la directive est effacée */
+const DIR_PP=[['Steeven Gagnon','directeur financier'],['Stéphanie Poulin Laroche','directrice financière']];
+let DIR_PPI=(()=>{try{const v=parseInt(localStorage.getItem('directive-prep'),10);return v>=0&&v<DIR_PP.length?v:0}catch(e){return 0}})();
+const dirPrep=()=>{const p=DIR_PP[DIR_PPI]||DIR_PP[0];return p[0]+', '+p[1]};
 function dirHtml(){
   if(!DIR.client&&S.client&&S.client!=='Nom du client')DIR.client=S.client;
   const sel=(id,v,max)=>`<select id="${id}"><option value="">— Non inclus</option>${dirTerms(max).map(m=>`<option value="${m}"${String(v)===String(m)?' selected':''}>${m} mois</option>`).join('')}</select>`;
   return `<button type="button" class="sl-x" id="tbX" aria-label="Fermer le coffre à outils">×</button><button type="button" class="gb" data-gback>← Coffre à outils</button><h2 id="tbT">Directive à la documentation</h2><p class="s">Remplissez la directive, puis exportez-la en PDF.</p>
+  <div class="dg2" style="margin-bottom:10px"><label>Préparé par<select id="dirPp">${DIR_PP.map((p,i)=>`<option value="${i}"${DIR_PPI===i?' selected':''}>${esc(p[0])}</option>`).join('')}</select></label></div>
   <div class="dg2"><label>No de stock<input id="dirS" type="text" maxlength="30" autocomplete="off" value="${esc(DIR.stock)}"></label><label>Nom du client<input id="dirC" type="text" maxlength="80" autocomplete="off" value="${esc(DIR.client)}"></label></div>
   <p class="mgq" style="margin-top:14px">RDPRM</p><div class="dck">${DIR_RD.map((r,i)=>`<label><input type="checkbox" data-drd="${i}"${DIR.rd===i?' checked':''}>${esc(r)}</label>`).join('')}</div>
   ${dirHd('g','Garantie')}${dirSec('g')}
@@ -1978,7 +1977,7 @@ function dirSheet(){
   ${dirInc('a')?`<h3>Antirouille</h3><ul class="dp-o">${DIR_AR.map((o,i)=>{const on=DIR.ar.includes(i);return `<li class="${on?'on':''}">${on?'☑':'☐'} ${esc(o)}</li>`}).join('')}</ul>`:''}
   ${dirInc('x')?`<h3>Autres protections</h3><table>${row('Assurance de remplacement (ADR)',dirT(DIR.rt))}</table><ul class="dp-o">${DIR_X.map((o,i)=>{const on=DIR.xp.includes(i);return `<li class="${on?'on':''}">${on?'☑':'☐'} ${esc(o)}</li>`}).join('')}</ul>`:''}
   <h3>Notes</h3><div class="dp-n">${esc(String(DIR.n||'').trim())}</div>
-  <div class="dp-s"><span>Préparé par : Steeven Gagnon, directeur financier</span><span>Signature : ______________________________</span></div>`;
+  <div class="dp-s"><span>Préparé par : ${esc(dirPrep())}</span><span>Signature : ______________________________</span></div>`;
 }
 function dirText(){
   const g=DIR.g>=0?DIR_G[DIR.g]:'';
@@ -2019,6 +2018,7 @@ tb.addEventListener('click',e=>{
 });
 tb.addEventListener('input',e=>{const m={dirS:'stock',dirC:'client',dirGk:'gk',dirEk:'ek',dirN:'n'}[e.target.id];if(m){DIR[m]=e.target.value;dirSave()}});
 tb.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='dirPp'){DIR_PPI=+t.value;try{localStorage.setItem('directive-prep',String(DIR_PPI))}catch(x){}return}
   const m={dirGt:'gt',dirEt:'et',dirHt:'ht',dirPt:'pt',dirRt:'rt'}[t.id];if(m){DIR[m]=t.value;dirSave();return}
   if(t.dataset.dig!==undefined){DIR.g=+t.dataset.dig;dirSave();return}
   if(t.dataset.dinc!==undefined){const k=t.dataset.dinc;DIR.inc[k]=t.checked;dirSave();const s=tb.querySelector('[data-dsec="'+k+'"]');if(s)s.classList.toggle('off',!t.checked);return}
@@ -2049,15 +2049,15 @@ function svText(){
   const id=SV.id.trim(),L=SVW.filter((w,i)=>SV.w[i]).map(w=>'- '+w);
   if(SV.pp){const t=svTiers()[SV.ppl];if(t)L.push('- Pare-Pierre, niveau '+t.n+' : '+t.l.join(', '))}
   const sub='Directive au service'+(id?' – '+id:'');
-  const body=`Bonjour,\n\nVoici les travaux à effectuer sur le véhicule suivant :\n\nNo de stock / série : ${id||'—'}\n\nTRAVAUX À EFFECTUER\n${L.length?L.join('\n'):'—'}${SV.n.trim()?'\n\nNOTE\n'+SV.n.trim():''}\n\nMerci!\n\n${SIG}`;
+  const body=`Bonjour,\n\nVoici les travaux à effectuer sur le véhicule suivant :\n\nNo de stock / série : ${id||'—'}\n\nTRAVAUX À EFFECTUER\n${L.length?L.join('\n'):'—'}${SV.n.trim()?'\n\nNOTE\n'+SV.n.trim():''}\n\nMerci!`;
   return {sub,body,n:L.length};
 }
 const svTo=()=>SVC.filter((p,i)=>SV.to[i]).map(p=>p.e);
 function svUpd(){
   if(!$('svTx'))return;
   const {sub,body}=svText(),to=svTo(),cc=SV.cc>=0&&ADVISORS[SV.cc]?ADVISORS[SV.cc].e:'';
-  $('svTx').value='À : '+(to.join(', ')||'—')+'\n'+(cc?'Cc : '+cc+'\n':'')+'Objet : '+sub+'\n\n'+body;
-  $('svGo').setAttribute('href','mailto:'+to.map(encodeURIComponent).join(',')+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body));
+  $('svTx').value='À : '+(to.join('; ')||'—')+'\n'+(cc?'Cc : '+cc+'\n':'')+'Objet : '+sub+'\n\n'+body;
+  $('svGo').setAttribute('href','mailto:'+to.map(encodeURIComponent).join(';')+'?'+(cc?'cc='+encodeURIComponent(cc)+'&':'')+'subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body));
   const b=$('svPpBox');if(b){b.classList.toggle('off',!SV.pp);b.querySelectorAll('[data-svl]').forEach(r=>{r.disabled=!SV.pp})}
 }
 let svT=null;function svMsg(m){const el=$('svMsg');if(!el)return;el.textContent=m;clearTimeout(svT);svT=setTimeout(()=>{if($('svMsg'))$('svMsg').textContent=''},8000)}
@@ -2150,7 +2150,7 @@ function dcSheet(){
   ${Sx(7,'Revenus')}${R('repeat(3,minmax(0,1fr))',F('Revenu annuel brut * ($)'),F('Autre revenu annuel ($)'),F('Source de l’autre revenu'))}<div class="dcr-o"><span style="font-weight:600">Connaissez-vous le pourcentage de votre assurance collective (assurance salaire) ?</span><span><span class="b"></span>80 %</span><span><span class="b"></span>66 %</span><span><span class="b"></span>55 %</span><span><span class="b"></span>Aucune</span><span><span class="b"></span>Je ne sais pas</span></div>
   ${Sx(8,'Consentement et signature')}<p style="margin:0 0 8px;font-size:12px;line-height:1.5">J’atteste que les renseignements fournis dans ce formulaire sont exacts et complets, et qu’ils serviront à l’étude de ma demande de crédit. J’autorise St-Georges Chevrolet Buick Cadillac GMC Inc., les institutions financières auxquelles ma demande sera soumise et leurs représentants à obtenir mon dossier de crédit auprès des agences d’évaluation du crédit, à vérifier mes antécédents d’emploi et à s’échanger ces renseignements aux fins de l’étude, de l’octroi et de la gestion du crédit, dans la mesure permise par la loi. Je reconnais avoir eu l’occasion de lire le présent consentement.</p>
   ${R('minmax(0,2.2fr) minmax(0,1fr)',F('Signature du demandeur *','height:32px'),F('Date *','height:32px'))}${O('',['Il y a un co-demandeur : il remplit sa propre demande de crédit.'])}
-  <div class="dcr-n"><b style="font:700 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:#0E2A47">Retour du formulaire :</b> remettez ce formulaire en main propre ou selon la façon convenue avec votre directeur financier. Ce document contient des renseignements confidentiels.<br>Steeven Gagnon, directeur financier · 418 228-8801, poste 4117 · steeven.gagnon@stgeorgesgm.ca</div>
+  <div class="dcr-n"><b style="font:700 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:#0E2A47">Retour du formulaire :</b> remettez ce formulaire en main propre ou selon la façon convenue avec votre directeur financier. Ce document contient des renseignements confidentiels.</div>
   ${FT(2)}</div></div>`;
 }
 function dcHtml(){return `<button type="button" class="sl-x" id="tbX" aria-label="Fermer">×</button><button type="button" class="gb" data-gback>← Documents</button><h2 id="tbT">Demande de crédit</h2><p class="s">Formulaire de 2 pages à remplir à la main par le client.</p>
@@ -2204,7 +2204,7 @@ function dcbSheet(){
   ${Sx(9,'Revenus personnels du signataire')}${R('repeat(3,minmax(0,1fr))',F('Revenu annuel brut * ($)'),F('Autre revenu annuel ($)'),F('Source de l’autre revenu'))}<div class="dcr-o"><span style="font-weight:600">Connaissez-vous le pourcentage de votre assurance collective (assurance salaire) ?</span><span><span class="b"></span>80 %</span><span><span class="b"></span>66 %</span><span><span class="b"></span>55 %</span><span><span class="b"></span>Aucune</span><span><span class="b"></span>Je ne sais pas</span></div>
   ${Sx(10,'Consentement et signature')}<p style="margin:0 0 8px;font-size:12px;line-height:1.5">J’atteste, à titre de signataire autorisé, que les renseignements fournis dans ce formulaire sur l’entreprise et sur moi-même sont exacts et complets, et qu’ils serviront à l’étude de la demande de crédit. J’autorise St-Georges Chevrolet Buick Cadillac GMC Inc., les institutions financières auxquelles la demande sera soumise et leurs représentants à obtenir le dossier de crédit de l’entreprise et mon dossier de crédit personnel auprès des agences d’évaluation du crédit, à vérifier les renseignements fournis, dont mes antécédents d’emploi, et à s’échanger ces renseignements aux fins de l’étude, de l’octroi et de la gestion du crédit, dans la mesure permise par la loi. Je déclare être autorisé à signer au nom de l’entreprise et je reconnais avoir eu l’occasion de lire le présent consentement.</p>
   ${R('minmax(0,2.2fr) minmax(0,1fr)',F('Signature du signataire autorisé *','height:32px'),F('Date *','height:32px'))}${R('minmax(0,1fr) minmax(0,1fr)',F('Nom en lettres moulées *'),F('Poste'))}
-  <div class="dcr-n"><b style="font:700 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:#0E2A47">Retour du formulaire :</b> remettez ce formulaire en main propre ou selon la façon convenue avec votre directeur financier. Ce document contient des renseignements confidentiels.<br>Steeven Gagnon, directeur financier · 418 228-8801, poste 4117 · steeven.gagnon@stgeorgesgm.ca</div>
+  <div class="dcr-n"><b style="font:700 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:#0E2A47">Retour du formulaire :</b> remettez ce formulaire en main propre ou selon la façon convenue avec votre directeur financier. Ce document contient des renseignements confidentiels.</div>
   ${FT(3)}</div></div>`;
 }
 function dcbHtml(){return `<button type="button" class="sl-x" id="tbX" aria-label="Fermer">×</button><button type="button" class="gb" data-gback>← Documents</button><h2 id="tbT">Demande de crédit d’entreprise</h2><p class="s">Formulaire de 3 pages à remplir à la main par le signataire autorisé.</p>
@@ -2612,7 +2612,7 @@ function dirPdf(){
   if(dirInc('a')){h3('Antirouille');boxes(DIR_AR,k=>DIR.ar.includes(k))}
   if(dirInc('x')){h3('Autres protections');row('Assurance de remplacement (ADR)',dirT(DIR.rt));d.y-=2;boxes(DIR_X,k=>DIR.xp.includes(k),3)}
   h3('Notes');const nl=pWrap(String(DIR.n||'').trim(),10.5,0,W-16),bh=Math.max(46,nl.length*14+14);d.need(bh+12);d.rect(L,d.y-bh+10,W,bh,.8,LG);nl.forEach((t,i)=>{if(t)d.txt(L+8,d.y-4-i*14,t,10.5)});d.y-=bh+16;
-  d.need(30);d.y-=12;d.txt(L,d.y,'Préparé par : Steeven Gagnon, directeur financier',9,0,G);d.line(R-210,d.y-2,R,d.y-2,.8);d.txt(R-210,d.y-14,'Signature',8,0,G);
+  d.need(30);d.y-=12;d.txt(L,d.y,'Préparé par : '+dirPrep(),9,0,G);d.line(R-210,d.y-2,R,d.y-2,.8);d.txt(R-210,d.y-14,'Signature',8,0,G);
   return d.blob();
 }
 async function dirDownload(){
