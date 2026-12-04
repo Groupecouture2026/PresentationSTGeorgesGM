@@ -2170,7 +2170,7 @@ tb.addEventListener('click',e=>{
 /* demandes de crédit : télécharge le PDF vierge déjà prêt dans la page */
 async function dcDl(p,fn,mid){
   const m=$(mid),say=t=>{if(m)m.textContent=t};
-  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}}
+  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):DLX_FB}catch(e){}}
   if(!DLX){say('Les téléchargements ne sont pas offerts dans cette vue. Ouvrez la page dans un onglet complet de votre navigateur.');return}
   try{
     say('Préparation du PDF…');
@@ -2465,7 +2465,7 @@ tb.addEventListener('click',e=>{if(e.target.closest('#sdShare'))sendShare()});
 async function sendDl(){
   const L=sendAttFiles();
   if(!L.length){sdMsg('Aucun PDF à joindre n’est coché : les autres documents partent comme liens dans le texte du courriel.');return}
-  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}}
+  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):DLX_FB}catch(e){}}
   if(!DLX){sdMsg('Les téléchargements ne sont pas offerts dans cette vue. Ouvrez la page dans un onglet complet de votre navigateur, puis réessayez.');return}
   let ok=0;
   for(const x of L){
@@ -2496,11 +2496,13 @@ async function suOpenPdf(){
   }catch(e){if(e&&e.name==='AbortError')return;try{if(w)w.close()}catch(x){}if(m)m.textContent='Impossible d’ouvrir le PDF ici : ouvrez la page dans un onglet complet de votre navigateur.'}
 }
 /* exporter : enregistre le vrai PDF de la version choisie (permission « téléchargements » de la page) */
+/* hors de Claude (ex. GitHub Pages) : téléchargement normal du navigateur */
+const DLX_FB={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
 let DLX=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DLX=d}).catch(()=>{})}catch(e){}
 const SU_NM={p:'Financement en personne',t:'Financement au telephone',x:'Financement client presse',c:'Comptant en personne',ct:'Comptant au telephone',cx:'Comptant client presse'};
 async function suExport(){
   const m=$('suMsg'),say=t=>{if(m)m.textContent=t};
-  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}}
+  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):DLX_FB}catch(e){}}
   if(!DLX){say('Les téléchargements ne sont pas offerts dans cette vue. Ouvrez la page dans un onglet complet de votre navigateur, ou utilisez les PDF envoyés dans la conversation.');return}
   try{
     const b=await suPdfBlob(suPdfUrl());
@@ -2541,7 +2543,7 @@ function limPdf(){
 }
 async function limDl(){
   const m=$('limMsg'),say=t=>{if(m)m.textContent=t};
-  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}}
+  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):DLX_FB}catch(e){}}
   if(!DLX){say('Les téléchargements ne sont pas offerts dans cette vue. Ouvrez la page dans un onglet complet de votre navigateur.');return}
   try{await DLX.save({filename:'Limites des protections de credit.pdf',data:limPdf()});say('PDF enregistré : ouvrez-le pour l’imprimer ou l’envoyer.')}
   catch(e){const c=e&&e.code;say(c==='declined'?'Enregistrement annulé.':c==='rate_limited'?'Une demande est déjà ouverte : réessayez dans un instant.':c==='host_unavailable'?'Cette application ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur ou sur un ordinateur.':'Téléchargement impossible pour le moment. Réessayez.')}
@@ -2569,7 +2571,7 @@ function uclPdf(){
 }
 async function uclDl(){
   const m=$('uclMsg'),say=t=>{if(m)m.textContent=t};
-  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}}
+  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):DLX_FB}catch(e){}}
   if(!DLX){say('Les téléchargements ne sont pas offerts dans cette vue. Ouvrez la page dans un onglet complet de votre navigateur.');return}
   try{await DLX.save({filename:'Usage commercial leger.pdf',data:uclPdf()});say('PDF enregistré : ouvrez-le pour l’imprimer ou l’envoyer.')}
   catch(e){const c=e&&e.code;say(c==='declined'?'Enregistrement annulé.':c==='rate_limited'?'Une demande est déjà ouverte : réessayez dans un instant.':c==='host_unavailable'?'Cette application ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur ou sur un ordinateur.':'Téléchargement impossible pour le moment. Réessayez.')}
@@ -2616,7 +2618,7 @@ function dirPdf(){
   return d.blob();
 }
 async function dirDownload(){
-  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}}
+  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):DLX_FB}catch(e){}}
   if(!DLX){dirMsg('Les téléchargements ne sont pas offerts dans cette vue. Ouvrez la page dans un onglet complet de votre navigateur, puis réessayez.');return}
   const nm=('Directive documentation'+(DIR.stock?' - '+DIR.stock:'')+(DIR.client?' - '+DIR.client:'')).replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
   try{await DLX.save({filename:nm,data:dirPdf()});dirMsg('PDF enregistré dans vos téléchargements : '+nm)}
@@ -2628,7 +2630,7 @@ async function acDl(){
   const L=[],miss=[];
   DECES.forEach((t,i)=>{if(!AC.inc[i+1]||DECES_L(i))return;if(DECES_U[i])L.push({n:'Sommaire du produit - Assurance creance F6202QFP',u:DECES_U[i]});else miss.push(t)});
   if(!L.length){acMsg(miss.length?'Ces documents ne sont pas encore dans la page : envoyez-les-moi pour que je les ajoute.':(AC.inc.some(Boolean)?'Aucun PDF à exporter : les documents cochés sont envoyés en lien dans le courriel.':'Cochez au moins un document.'));return}
-  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}}
+  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):DLX_FB}catch(e){}}
   if(!DLX){acMsg('Les téléchargements ne sont pas offerts dans cette vue. Ouvrez la page dans un onglet complet de votre navigateur, puis réessayez.');return}
   let ok=0;
   for(const x of L){
@@ -2684,7 +2686,7 @@ function garPdf(){
 }
 async function garDownload(){
   const m=$('garMsg'),say=t=>{if(m)m.textContent=t};
-  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}}
+  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):DLX_FB}catch(e){}}
   if(!DLX){say('Les téléchargements ne sont pas offerts dans cette vue. Ouvrez la page dans un onglet complet de votre navigateur.');return}
   const cl=S.client&&S.client!=='Nom du client'?S.client:'',nm=('Analyse de la garantie'+(cl?' - '+cl:'')).replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
   try{await DLX.save({filename:nm,data:garPdf()});say('PDF enregistré dans vos téléchargements.')}
@@ -2724,7 +2726,7 @@ function riPdf(){
 }
 async function riDownload(){
   const m=$('riMsg'),say=t=>{if(m)m.textContent=t};
-  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}}
+  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):DLX_FB}catch(e){}}
   if(!DLX){say('Les téléchargements ne sont pas offerts dans cette vue. Ouvrez la page dans un onglet complet de votre navigateur.');return}
   const cl=S.client&&S.client!=='Nom du client'?S.client:'',nm=('Previsions cout de remplacement'+(cl?' - '+cl:'')).replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
   try{await DLX.save({filename:nm,data:riPdf()});say('PDF enregistré dans vos téléchargements.')}
@@ -2762,7 +2764,7 @@ function eqPdf(){
 }
 async function eqDownload(){
   const m=$('eqMsg'),say=t=>{if(m)m.textContent=t};
-  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}}
+  if(!DLX){try{DLX=window.claude&&claude.use?await claude.use('downloads'):DLX_FB}catch(e){}}
   if(!DLX){say('Les téléchargements ne sont pas offerts dans cette vue. Ouvrez la page dans un onglet complet de votre navigateur.');return}
   const cl=S.client&&S.client!=='Nom du client'?S.client:'',nm=('Equite de l echange'+(cl?' - '+cl:'')).replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
   try{await DLX.save({filename:nm,data:eqPdf()});say('PDF enregistré dans vos téléchargements.')}
