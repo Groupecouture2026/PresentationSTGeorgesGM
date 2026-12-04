@@ -4,76 +4,7 @@
 /* version GitHub : hors de Claude, les téléchargements passent par le navigateur */
 if(!window.claude){window.claude={use:async n=>n==='downloads'?{save:async o=>{const d=o.data instanceof Blob?o.data:new Blob([o.data],{type:/\.html?$/i.test(o.filename)?'text/html':'application/octet-stream'});const u=URL.createObjectURL(d);const a=document.createElement('a');a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}}:null}}
 </script>
-<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>
-/* sauvegarde des enregistrements : exporter dans un fichier, importer (fusion), rappel avant de quitter */
-(function(){
-  try{const st=document.createElement('style');st.textContent='@media print{#bkOpen,#bkBar{display:none!important}}';document.head.appendChild(st)}catch(e){}
-  const K=['proposition-v4','garantie-outil','directive-doc','manque-gagner','remplacement-prix','transactions-en-cours','transaction-courante','preuves-revenu','contacts-partenaires','contacts-partenaires-cartes'];
-  const USER=['transactions-en-cours','preuves-revenu','contacts-partenaires'];
-  const P=Storage.prototype,oSet=P.setItem,oRem=P.removeItem,oGet=P.getItem;
-  let ls=null;try{ls=window.localStorage}catch(e){}
-  let ready=false;
-  const g=k=>{try{return oGet.call(ls,k)}catch(e){return null}};
-  const sv=(k,v)=>{try{oSet.call(ls,k,v)}catch(e){}};
-  const stamps=()=>{try{return JSON.parse(g('bk-stamps')||'{}')}catch(e){return {}}};
-  const mark=k=>{const s=stamps();s[k]=Date.now();sv('bk-stamps',JSON.stringify(s));if(USER.includes(k)&&g(k)!==null){sv('bk-dirty','1');bar()}};
-  P.setItem=function(k,v){const old=this===ls?g(k):null;oSet.call(this,k,v);if(ready&&this===ls&&K.includes(k)&&old!==String(v))mark(k)};
-  P.removeItem=function(k){oRem.call(this,k);if(ready&&this===ls&&K.includes(k))mark(k)};
-  const txN=()=>{try{const a=JSON.parse(g('transactions-en-cours')||'[]');return Array.isArray(a)?a.length:0}catch(e){return 0}};
-  const dirty=()=>g('bk-dirty')==='1';
-  function bar(){const b=document.getElementById('bkBar');if(!b)return;b.hidden=!dirty();}
-  window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
-  const two=n=>String(n).padStart(2,'0');
-  async function exp(msg){
-    const d=new Date(),name=`Enregistrements Proposition client ${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())} ${two(d.getHours())}h${two(d.getMinutes())}.json`;
-    const keys={};K.forEach(k=>{const v=g(k);if(v!==null)keys[k]=v});
-    const blob=new Blob([JSON.stringify({app:'proposition-client',v:1,t:Date.now(),stamps:stamps(),keys})],{type:'application/json'});
-    let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
-    if(!dl){msg&&msg('L’exportation n’est pas offerte dans cette vue. Ouvrez la page dans un onglet complet de votre navigateur.');return false}
-    try{await dl.save({filename:name,data:blob});sv('bk-dirty','0');sv('bk-last',String(Date.now()));bar();msg&&msg('Fichier exporté : '+name+'. Gardez-le en lieu sûr (il contient des noms de clients).');return true}
-    catch(e){const c=e&&e.code;msg&&msg(c==='declined'?'Exportation annulée.':c==='host_unavailable'?'Cette application ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur ou sur un ordinateur.':'Exportation impossible pour le moment. Réessayez.');return false}
-  }
-  function imp(msg){
-    const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.style.display='none';document.body.appendChild(inp);
-    inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;
-      let o=null;try{o=JSON.parse(await f.text())}catch(e){}
-      if(!o||o.app!=='proposition-client'||!o.keys){msg&&msg('Ce fichier n’est pas une exportation de la Proposition client.');return}
-      const ls0=stamps(),fs=o.stamps||{};let n=0,add=0;
-      Object.keys(o.keys).forEach(k=>{if(!K.includes(k))return;
-        if(k==='transactions-en-cours'){let a=[],b=[];try{a=JSON.parse(g(k)||'[]')}catch(e){}try{b=JSON.parse(o.keys[k]||'[]')}catch(e){}
-          const m=new Map();(Array.isArray(a)?a:[]).forEach(x=>{if(x&&x.id)m.set(x.id,x)});(Array.isArray(b)?b:[]).forEach(x=>{if(!x||!x.id)return;const c=m.get(x.id);if(!c){m.set(x.id,x);add++}else if((+x.t||0)>(+c.t||0)){m.set(x.id,x);n++}});
-          sv(k,JSON.stringify([...m.values()].sort((x,y)=>(+y.t||0)-(+x.t||0))));return}
-        if(g(k)===null||(+fs[k]||0)>(+ls0[k]||0)){sv(k,o.keys[k]);n++}});
-      const s=stamps();Object.keys(fs).forEach(k=>{if((+fs[k]||0)>(+s[k]||0))s[k]=fs[k]});sv('bk-stamps',JSON.stringify(s));sv('bk-dirty','0');
-      try{sessionStorage.setItem('tx-msg','Enregistrements importés : '+add+' transaction'+(add>1?'s':'')+' ajoutée'+(add>1?'s':'')+', '+n+' élément'+(n>1?'s':'')+' mis à jour.')}catch(e){}
-      location.reload()});
-    inp.click();
-  }
-  window.BK={exp,imp,dirty,txN};
-  window.addEventListener('load',()=>{
-    setTimeout(()=>{ready=true},1500);
-    const b=document.createElement('div');b.id='bkBar';b.hidden=true;b.setAttribute('role','status');
-    b.style.cssText='position:fixed;left:16px;bottom:16px;z-index:9998;background:#FFF4E5;color:#7A4100;border:1px solid #E8A33D;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(560px,calc(100vw - 32px));box-shadow:0 6px 20px rgba(0,0,0,.15);font-size:14px';
-    b.innerHTML='<b>Enregistrements non exportés.</b><span>Exportez-les avant de fermer la page pour ne rien perdre.</span><button type="button" class="btn primary" id="bkGo" style="padding:6px 12px">Exporter maintenant</button><span id="bkMsg" style="flex-basis:100%;font-size:13px"></span>';
-    document.body.appendChild(b);
-    const say=t=>{const m=document.getElementById('bkMsg');if(m)m.textContent=t};
-    document.getElementById('bkGo').addEventListener('click',()=>exp(say));
-    const mb=b.querySelector('[hidden]');bar();
-    let asked=false;try{asked=sessionStorage.getItem('bk-asked')==='1'}catch(e){}
-    if(!asked&&txN()===0){try{sessionStorage.setItem('bk-asked','1')}catch(e){}
-      const w=document.createElement('div');w.id='bkOpen';w.setAttribute('role','dialog');w.setAttribute('aria-label','Importer vos enregistrements');
-      w.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(14,34,54,.45);display:flex;align-items:center;justify-content:center;padding:16px';
-      w.innerHTML='<div style="background:#fff;border-radius:14px;max-width:440px;width:100%;padding:20px 22px;box-shadow:0 16px 40px rgba(0,0,0,.25);font-size:15px;line-height:1.45"><b style="font-size:18px;display:block;margin-bottom:6px">Reprendre vos enregistrements ?</b><p style="margin:0 0 14px">Aucune transaction n’est enregistrée dans ce navigateur. Si vous avez exporté vos enregistrements, importez le fichier le plus récent pour les retrouver.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn" id="bkNo">Plus tard</button><button type="button" class="btn primary" id="bkYes">Importer un fichier</button></div><p id="bkOMsg" style="margin:10px 0 0;font-size:13px;color:#C8102E"></p></div>';
-      document.body.appendChild(w);const cl=()=>w.remove();
-      document.getElementById('bkNo').addEventListener('click',cl);w.addEventListener('click',e=>{if(e.target===w)cl()});
-      document.addEventListener('keydown',function k(e){if(e.key==='Escape'){cl();document.removeEventListener('keydown',k)}});
-      document.getElementById('bkYes').addEventListener('click',()=>imp(t=>{const m=document.getElementById('bkOMsg');if(m)m.textContent=t}));
-      document.getElementById('bkYes').focus();
-    }
-  });
-})();
-</script>
-</head><body>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Proposition client</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
@@ -621,7 +552,6 @@ button.it{width:100%;background:none;cursor:pointer;font:inherit;text-align:left
   <div class="pbody" id="pbody">
     <fieldset><legend>Transaction</legend>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="txSave">Enregistrer</button><button type="button" class="btn" id="txList">Mes transactions</button><button type="button" class="btn" id="txNew">Nouveau client</button></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn" id="bkExp">Exporter les enregistrements</button><button type="button" class="btn" id="bkImp">Importer</button></div>
       <p class="hint" id="txMsg" role="status"></p>
     </fieldset>
     <fieldset><legend>Type de proposition</legend>
@@ -1502,14 +1432,9 @@ function txHtml(){
   <p class="hint" id="txDMsg" role="status" style="margin:8px 0 0"></p>
   <p class="mgq" style="margin-top:14px">Transactions enregistrées (${a.length})</p>
   ${a.length?a.map(x=>`<div class="sdp" style="padding:12px 14px;margin-bottom:8px;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap${x.id===id?';border-color:var(--accent)':''}"><div style="flex:1;min-width:160px"><b style="font-size:15px">${esc(x.n)}</b>${x.id===id?' <small style="color:var(--accent);font-weight:600">· affichée</small>':''}<div style="font-size:13px;color:var(--muted)">${[x.v,x.m,txWhen(x.t)].filter(Boolean).map(esc).join(' · ')}</div></div><button type="button" class="btn" data-txopen="${esc(x.id)}">Ouvrir</button><button type="button" class="btn" data-txdel="${esc(x.id)}" style="color:#C8102E">Supprimer</button></div>`).join(''):'<p class="hint">Aucune transaction enregistrée pour l’instant.</p>'}
-  <p class="mgq" style="margin-top:16px">Sauvegarde dans un fichier</p>
-  <div class="sdp" style="padding:12px 14px;gap:8px"><span class="hint" style="margin:0">Les enregistrements restent dans ce navigateur seulement. Exportez-les dans un fichier avant de fermer la page, puis importez le fichier le plus récent à la prochaine ouverture. L’importation fusionne : elle garde la version la plus récente de chaque transaction et n’efface rien.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-bkexp>Exporter les enregistrements</button><button type="button" class="btn" data-bkimp>Importer un fichier</button></div></div>
   <p class="sl-fine">« Ouvrir » et « Nouveau client » remplacent ce qui est affiché : enregistrez d’abord si vous voulez le garder. Vos liens, logos et couleurs ne changent pas.</p>`;
 }
-{const say=t=>{const m=document.getElementById('txDMsg')||document.getElementById('txMsg');if(m)m.textContent=t};
- document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-bkexp]'))BK.exp(say);else if(e.target.closest('[data-bkimp]'))BK.imp(say)});
- document.getElementById('bkExp').addEventListener('click',()=>BK.exp(t=>{document.getElementById('txMsg').textContent=t}));
- document.getElementById('bkImp').addEventListener('click',()=>BK.imp(t=>{document.getElementById('txMsg').textContent=t}));}
+
 function txConfirm(b,label,fn){if(b.dataset.armed){fn();return}b.dataset.armed='1';const o=b.textContent;b.textContent=label;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},3500)}
 function txShow(){if(tov.hidden)openTools();tb.classList.add('wide');tb.innerHTML=txHtml();$('tbX').focus({preventScroll:true})}
 $('txSave').addEventListener('click',()=>{$('txMsg').textContent=txSave(false)});
