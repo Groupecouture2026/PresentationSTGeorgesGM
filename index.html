@@ -1354,7 +1354,7 @@ $('fees').addEventListener('input',e=>{
   render();
 });
 function armed(btn,label,fn){let t=null;btn.addEventListener('click',()=>{if(t){clearTimeout(t);t=null;btn.textContent=label;btn.classList.remove('primary');fn();return}btn.textContent='Confirmer ?';btn.classList.add('primary');t=setTimeout(()=>{t=null;btn.textContent=label;btn.classList.remove('primary')},4000)})}
-function garReset(){Object.assign(G,{hl:false,red:false,fa:GD.fa,fk:GD.fk,la:GD.la,lk:GD.lk});try{localStorage.setItem('garantie-outil',JSON.stringify(G))}catch(e){}}
+function garReset(){Object.assign(G,{hl:false,red:false,nb:false,fa:GD.fa,fk:GD.fk,la:GD.la,lk:GD.lk});try{localStorage.setItem('garantie-outil',JSON.stringify(G))}catch(e){}}
 armed($('reset'),'Remettre ce mode par défaut',()=>{garReset();S[S.mode]=clone(DEFAULTS[S.mode]);REVEAL=false;fill();render()});
 armed($('resetAll'),'Tout remettre par défaut',()=>{garReset();const m=S.mode,tl=S.tools,lg=S.logos;S=clone(DEFAULTS);S.mode=m;S.tools=tl;S.logos=lg;REVEAL=false;fill();render();go(cur)});
 let CAPSHOW=false;
@@ -1530,6 +1530,7 @@ tb.addEventListener('input',e=>{if(e.target.id==='mgS'){MG.s=Math.max(0,parseFlo
 tb.addEventListener('input',e=>{if(e.target.id==='riP'){RI=Math.max(0,parseFloat(e.target.value)||0);try{localStorage.setItem('remplacement-prix',RI)}catch(x){}riDraw()}});
 tb.addEventListener('input',e=>{const k=e.target.dataset.g;if(!k)return;G[k]=+e.target.value;garDraw()});
 tb.addEventListener('change',e=>{if(e.target.dataset.gh===undefined)return;G.hl=e.target.checked;garDraw()});
+tb.addEventListener('change',e=>{if(e.target.dataset.gn===undefined)return;G.nb=e.target.checked;tb.querySelectorAll('[data-g="fa"],[data-g="fk"],[data-g="la"],[data-g="lk"]').forEach(r=>{r.disabled=G.nb;r.closest('label').style.opacity=G.nb?'.4':''});garDraw()});
 tb.addEventListener('change',e=>{if(e.target.dataset.gr===undefined)return;G.red=e.target.checked;if(!G.red)garSetPrice(0);garDraw()});
 document.addEventListener('keydown',e=>{if(tov.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeTools()}},true);
 /* analyse de la garantie : temps de possession et kilométrage comparés à la garantie du fabricant */
@@ -1557,7 +1558,8 @@ function garHtml(){
   <div class="gleg"><span><i style="background:#C0DD97"></i>Garantie complète</span><span><i style="background:#B5D4F4"></i>Garantie limitée</span><span><i style="background:#F7C1C1"></i>Aucune garantie</span></div>
   <div class="gg"><div class="gm"><small>Fin garantie complète</small><span class="num" id="gO1"></span><small id="gO1b"></small></div><div class="gm"><small>Fin garantie limitée</small><span class="num" id="gO2"></span><small id="gO2b"></small></div></div>
   <div class="gal" id="gO3"></div></div>
-  <div>${GRP.map(([t,c,rows])=>`<div class="gh"><i style="background:${c}"></i>${t}</div>`+rows.map(([k,l,mn,mx,st])=>`<label class="gr"><span>${l}</span><input type="range" data-g="${k}" min="${mn}" max="${mx}" step="${st}" value="${G[k]}"><b id="gv-${k}"></b></label>`).join('')).join('')}
+  <div>${GRP.map(([t,c,rows])=>`<div class="gh"><i style="background:${c}"></i>${t}</div>`+rows.map(([k,l,mn,mx,st])=>{const off=G.nb&&k!=='ans'&&k!=='km';return `<label class="gr"${off?' style="opacity:.4"':''}><span>${l}</span><input type="range" data-g="${k}" min="${mn}" max="${mx}" step="${st}" value="${G[k]}"${off?' disabled':''}><b id="gv-${k}"></b></label>`}).join('')).join('')}
+  <label style="display:flex;gap:10px;align-items:center;margin-top:16px;font-weight:600;font-size:14px;cursor:pointer"><input type="checkbox" data-gn${G.nb?' checked':''} style="width:18px;height:18px;accent-color:#E24B4A;margin:0;flex:none"><span>Aucune garantie de base (véhicule d’occasion) : ni garantie complète, ni garantie limitée</span></label>
   <label style="display:flex;gap:10px;align-items:center;margin-top:16px;font-weight:600;font-size:14px;cursor:pointer"><input type="checkbox" data-gh${G.hl?' checked':''} style="width:18px;height:18px;accent-color:#E24B4A;margin:0;flex:none"><span>Mettre en évidence l’écart sans garantie complète</span></label>
   <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600;font-size:14px;cursor:pointer"><input type="checkbox" data-gr${G.red?' checked':''} style="width:18px;height:18px;accent-color:var(--accent);margin:0;flex:none"><span>Appliquer la réduction (financement et comptant)</span></label>
   <p class="sl-fine" id="gRed" style="font-size:14px;margin-top:6px"></p>
@@ -1570,8 +1572,8 @@ function garDraw(){
   if(G.lk<G.fk){G.lk=G.fk;tb.querySelector('[data-g="lk"]').value=G.lk}
   try{localStorage.setItem('garantie-outil',JSON.stringify(G))}catch(e){}
   G.fa=Math.min(G.fa,8);G.la=Math.min(G.la,8);
-  const {ans:Y,km:K,fa:FA,fk:FK,la:LA,lk:LK}=G;
-  $('gv-ans').textContent=gA(Y);$('gv-km').textContent=gN(K)+' km';$('gv-fa').textContent=gA(FA);$('gv-fk').textContent=gN(FK)+' km';$('gv-la').textContent=gA(LA);$('gv-lk').textContent=gN(LK)+' km';
+  const {ans:Y,km:K,fa:FA,fk:FK,la:LA,lk:LK}=G.nb?Object.assign({},G,{fa:0,fk:0,la:0,lk:0}):G;
+  $('gv-ans').textContent=gA(Y);$('gv-km').textContent=gN(K)+' km';$('gv-fa').textContent=G.nb?'—':gA(FA);$('gv-fk').textContent=G.nb?'—':gN(FK)+' km';$('gv-la').textContent=G.nb?'—':gA(LA);$('gv-lk').textContent=G.nb?'—':gN(LK)+' km';
   const xMax=Math.max(Y,LA),tot=Y*K;
   let yMax=Math.max(LK,tot)*1.2;const st=yMax>150000?50000:25000;yMax=Math.ceil(yMax/st)*st;
   const L=46,T=12,W=300,H=210,x=v=>L+v/xMax*W,y=v=>T+H-v/yMax*H,tx='font-size:11px;fill:var(--muted)';
@@ -1586,18 +1588,20 @@ function garDraw(){
   s+=`<line x1="${x(0)}" y1="${y(0)}" x2="${x(Y)}" y2="${y(tot)}" stroke="#1C2430" stroke-width="3" stroke-linecap="round"/>`;
   const eF=Math.min(FA,FK/K),eL=Math.min(LA,LK/K);
   if(G.hl&&eF<Y)s+=`<line x1="${x(eF)}" y1="${y(eF*K)}" x2="${x(Y)}" y2="${y(tot)}" stroke="#E24B4A" stroke-width="6" stroke-linecap="round"/>`;
-  [[eF,'#3B6D11'],[eL,'#185FA5']].forEach(([e,c])=>{if(e<Y)s+=`<circle cx="${x(e)}" cy="${y(e*K)}" r="5" fill="${c}" stroke="#fff" stroke-width="1.5"/>`});
+  [[eF,'#3B6D11'],[eL,'#185FA5']].forEach(([e,c])=>{if(e<Y&&!G.nb)s+=`<circle cx="${x(e)}" cy="${y(e*K)}" r="5" fill="${c}" stroke="#fff" stroke-width="1.5"/>`});
   const nearR=x(Y)>L+W-50;
   s+=`<circle cx="${x(Y)}" cy="${y(tot)}" r="5" fill="#1C2430"/><text x="${nearR?x(Y)-8:x(Y)+6}" y="${y(tot)-8}" text-anchor="${nearR?'end':'start'}" style="font-size:11px;fill:#1C2430">${Math.round(tot/1000)}k km</text>`;
   ch.innerHTML=s;
   const why=(e,a)=>e<a?'atteinte par le kilométrage':'atteinte par le temps';
   $('gO1').textContent=gMo(eF);$('gO1b').textContent=gN(eF*K)+' km · '+why(eF,FA);
   $('gO2').textContent=gMo(eL);$('gO2b').textContent=gN(eL*K)+' km · '+why(eL,LA);
+  if(G.nb){$('gO1').textContent='Aucune';$('gO1b').textContent='Sans garantie de base';$('gO2').textContent='Aucune';$('gO2b').textContent='Sans garantie de base'}
   const nc=Math.max(0,Y-eL),nf=Math.max(0,Y-eF),o=$('gO3');
   garRed(nf);
   if(nf>0){o.style.background='rgba(226,75,74,.14)';o.style.borderColor='#E24B4A';
     o.innerHTML=`<span style="display:block;font:700 clamp(28px,3.6vw,40px)/1.05 var(--display);text-transform:uppercase;color:#E24B4A">${gMo(nf)} · ${gN(nf*K)} km</span><span style="display:block;font-size:16px;margin-top:4px">sans garantie complète avant la fin de possession</span>`+(nc>0?`<span style="display:block;font-size:14px;font-weight:500;margin-top:8px">Dont ${gMo(nc)} et ${gN(nc*K)} km sans aucune garantie.</span>`:`<span style="display:block;font-size:14px;font-weight:500;margin-top:8px">Seule la garantie limitée (motopropulseur) couvre cette période.</span>`)}
   else{o.style.background='rgba(18,128,67,.14)';o.style.borderColor='#128043';o.textContent='Garantie complète jusqu’à la fin de possession.'}
+  if(G.nb){o.style.background='rgba(226,75,74,.14)';o.style.borderColor='#E24B4A';o.innerHTML=`<span style="display:block;font:700 clamp(28px,3.6vw,40px)/1.05 var(--display);text-transform:uppercase;color:#E24B4A">${gMo(Y)} · ${gN(tot)} km</span><span style="display:block;font-size:16px;margin-top:4px">sans aucune garantie, du début à la fin de possession</span><span style="display:block;font-size:14px;font-weight:500;margin-top:8px">Ce véhicule d’occasion n’a plus de garantie complète ni de garantie limitée du fabricant.</span>`}
 }
 /* envoyer les documents au client : liens publics des protections, choisis, dans un courriel */
 ICONS.mail='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
@@ -1937,7 +1941,7 @@ const dirInc=k=>DIR.inc[k]!==false;
 const dirHd=(k,t)=>`<div class="dsh"><p class="mgq">${t}</p><label class="dinc"><input type="checkbox" data-dinc="${k}"${dirInc(k)?' checked':''}>Inclure dans le PDF</label></div>`;
 const dirSec=k=>`<div class="dsec${dirInc(k)?'':' off'}" data-dsec="${k}">`;
 const dirSave=()=>{try{localStorage.setItem('directive-doc',JSON.stringify(DIR))}catch(e){}};
-const dirTerms=max=>{const r=[];for(let m=12;m<=max;m+=12)r.push(m);return r};
+const dirTerms=()=>{const r=[];for(let m=1;m<=96;m++)r.push(m);return r};
 const dirDate=()=>new Date().toLocaleDateString('fr-CA',{year:'numeric',month:'long',day:'numeric'});
 const dirKm=v=>{const s=String(v||'').trim();if(!s)return '';if(/^[\d\s.,]+$/.test(s)){const n=parseFloat(s.replace(/[\s.,]/g,''));if(isFinite(n))return n.toLocaleString('fr-CA')+' km'}return s};
 const dirT=v=>v?v+' mois':'Non inclus';
@@ -2637,7 +2641,7 @@ tb.addEventListener('click',e=>{if(e.target.closest('#acDl'))acDl()});
 /* analyse de la garantie en PDF : graphique (zones, trajectoire du client) et résultats */
 function garPdf(){
   const d=new MiniPdf(),L=50,R=562,W=R-L,RED='0.784 0.063 0.18',G2='0.325 0.396 0.478',DK='0.11 0.141 0.188';
-  const {ans:Y,km:K,fa:FA,fk:FK,la:LA,lk:LK}=G,tot=Y*K,xMax=Math.max(Y,LA);
+  const {ans:Y,km:K,fa:FA,fk:FK,la:LA,lk:LK}=G.nb?Object.assign({},G,{fa:0,fk:0,la:0,lk:0}):G,tot=Y*K,xMax=Math.max(Y,LA);
   let yMax=Math.max(LK,tot)*1.2;const stp=yMax>150000?50000:25000;yMax=Math.ceil(yMax/stp)*stp;
   const eF=Math.min(FA,FK/K),eL=Math.min(LA,LK/K),nf=Math.max(0,Y-eF),nc=Math.max(0,Y-eL),dt=dirDate(),y0=d.y;
   d.txt(L,y0,'ANALYSE DE LA GARANTIE',18,1);d.txt(L,y0-16,'St-Georges Chevrolet Buick Cadillac GMC Inc.',9,0,G2);d.txt(R-pW(dt,9,0),y0,dt,9,0,G2);
@@ -2661,18 +2665,18 @@ function garPdf(){
   d.line(x(Y),CB,x(Y),CB+CH,1,DK);d.txt(x(Y)-pW('Fin de possession',8,0)-4,CB+CH-10,'Fin de possession',8,0,DK);
   d.line(x(0),y(0),x(Y),y(tot),2.2,DK);
   if(G.hl&&eF<Y)d.line(x(eF),y(eF*K),x(Y),y(tot),4,'0.886 0.294 0.29');
-  [[eF,'0.231 0.427 0.067'],[eL,'0.094 0.373 0.647']].forEach(([e,c])=>{if(e<Y)d.rect(x(e)-3.5,y(e*K)-3.5,7,7,0,0,c)});
+  [[eF,'0.231 0.427 0.067'],[eL,'0.094 0.373 0.647']].forEach(([e,c])=>{if(e<Y&&!G.nb)d.rect(x(e)-3.5,y(e*K)-3.5,7,7,0,0,c)});
   d.rect(x(Y)-3.5,y(tot)-3.5,7,7,0,0,DK);const kt=Math.round(tot/1000)+'k km';d.txt(x(Y)+6>CX+CW-40?x(Y)-pW(kt,9,1)-6:x(Y)+6,y(tot)+6,kt,9,1,DK);
   let lx=CX;[['0.753 0.867 0.592','Garantie complète'],['0.71 0.831 0.957','Garantie limitée'],['0.969 0.757 0.757','Aucune garantie']].forEach(([c,t])=>{d.rect(lx,CB-46,9,9,0,0,c);d.txt(lx+13,CB-45,t,9,0,G2);lx+=pW(t,9,0)+40});
   d.y=CB-74;
   const sec=t=>{d.txt(L,d.y,t.toUpperCase(),11,1,RED);d.line(L,d.y-5,R,d.y-5,.6,'0.796 0.835 0.882');d.y-=20};
   const kv=(k,v)=>{d.txt(L,d.y,k,10,0,G2);d.txt(L+190,d.y,v,10.5,1);d.y-=15};
-  sec('Paramètres');kv('Possession prévue',gA(Y)+' · '+gN(K)+' km par année ('+gN(tot)+' km au total)');kv('Garantie complète (fabricant)',gA(FA)+' ou '+gN(FK)+' km');kv('Garantie limitée (motopropulseur)',gA(LA)+' ou '+gN(LK)+' km');
+  sec('Paramètres');kv('Possession prévue',gA(Y)+' · '+gN(K)+' km par année ('+gN(tot)+' km au total)');if(G.nb)kv('Garantie de base','Aucune (véhicule d’occasion)');else{kv('Garantie complète (fabricant)',gA(FA)+' ou '+gN(FK)+' km');kv('Garantie limitée (motopropulseur)',gA(LA)+' ou '+gN(LK)+' km')}
   d.y-=6;sec('Résultats');
   const why=(e,a)=>e<a?'atteinte par le kilométrage':'atteinte par le temps';
-  kv('Fin de la garantie complète',gMo(eF)+' · '+gN(eF*K)+' km · '+why(eF,FA));kv('Fin de la garantie limitée',gMo(eL)+' · '+gN(eL*K)+' km · '+why(eL,LA));
+  if(G.nb){kv('Garantie complète','Aucune');kv('Garantie limitée','Aucune')}else{kv('Fin de la garantie complète',gMo(eF)+' · '+gN(eF*K)+' km · '+why(eF,FA));kv('Fin de la garantie limitée',gMo(eL)+' · '+gN(eL*K)+' km · '+why(eL,LA))}
   d.y-=6;
-  if(nf>0){d.rect(L,d.y-30,W,44,0,0,'0.988 0.922 0.922');d.rect(L,d.y-30,3,44,0,0,'0.886 0.294 0.29');d.txt(L+12,d.y,(gMo(nf)+' · '+gN(nf*K)+' km sans garantie complète').toUpperCase(),13,1,'0.886 0.294 0.29');d.txt(L+12,d.y-18,nc>0?'Dont '+gMo(nc)+' et '+gN(nc*K)+' km sans aucune garantie, avant la fin de possession.':'Avant la fin de possession, seule la garantie limitée (motopropulseur) couvre cette période.',9.5,0,DK)}
+  if(nf>0){d.rect(L,d.y-30,W,44,0,0,'0.988 0.922 0.922');d.rect(L,d.y-30,3,44,0,0,'0.886 0.294 0.29');d.txt(L+12,d.y,(gMo(nf)+' · '+gN(nf*K)+(G.nb?' km sans aucune garantie':' km sans garantie complète')).toUpperCase(),13,1,'0.886 0.294 0.29');d.txt(L+12,d.y-18,G.nb?'Ce véhicule d’occasion n’a plus de garantie complète ni de garantie limitée du fabricant.':nc>0?'Dont '+gMo(nc)+' et '+gN(nc*K)+' km sans aucune garantie, avant la fin de possession.':'Avant la fin de possession, seule la garantie limitée (motopropulseur) couvre cette période.',9.5,0,DK)}
   else{d.rect(L,d.y-14,W,28,0,0,'0.886 0.953 0.906');d.txt(L+12,d.y-4,'Garantie complète jusqu’à la fin de possession.',11,1,'0.071 0.502 0.263')}
   d.y-=52;
   pWrap('À titre indicatif : les conditions exactes sont celles de la garantie du fabricant.',8.5,0,W).forEach(t=>{d.txt(L,d.y,t,8.5,0,G2);d.y-=11});
