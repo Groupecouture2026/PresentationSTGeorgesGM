@@ -1596,7 +1596,7 @@ const ASS_OPT=[
   {k:'cos',t:'Cosignataire seulement',w:'Seul le cosignataire est assuré.',ic:'cos'},
   {k:'conj',t:'Protection conjointe',w:'L’emprunteur et le cosignataire sont tous les deux assurés.',ic:'two'}
 ];
-let ASS={pi:0,p:0,t:84,fr:'m',o:'ind',mu:false,lm:'std',nv:false,mg:false,inv:false,omg:'ind',oinv:'ind',ic:'car',id:'m24'};
+let ASS={pi:0,p:0,t:84,fr:'m',o:'ind',mu:false,lm:'std',nv:true,mg:false,inv:false,omg:'ind',oinv:'ind',ic:'car',id:'m24'};
 /* le paiement vient de la transaction choisie dans « Modifier » (location ou financement) : paiement final mensuel, protections importantes du scénario affiché incluses. Comptant : saisie manuelle. */
 const ASS_RTX=14.975;let ASSTR=null;
 /* comme iCerts : chaque partie de la prime est coupée au cent (pas arrondie) */
@@ -1613,7 +1613,7 @@ try{const x=JSON.parse(localStorage.getItem('assurance-calc')||'null');if(x&&typ
 const assSave=()=>{try{localStorage.setItem('assurance-calc',JSON.stringify(ASS))}catch(e){}try{assMainUpd()}catch(e){}};
 /* assurance affichée dans la présentation principale (colonne Paiement final), prélevée séparément : jamais additionnée au paiement */
 function assMainHtml(){
-  if(!REVEAL||!(S.mode==='loc'||S.mode==='fin')||!ASS.show)return '';
+  if(!REVEAL||!(S.mode==='loc'||S.mode==='fin')||!ASS.show)return '';assNew();
   const keep=ASSTR;ASSTR=assTr();
   try{
     /* fréquence : celle choisie dans la calculatrice d'assurance (mensuel ou aux 2 semaines), jamais celle du paiement auto */
@@ -1713,7 +1713,9 @@ function assDraw(){
   ${ASSTR?'':`<div class="as-th">Vos choix : la prime selon le terme, taxes incluses</div>`}
   ${ASSTR?'':`<div class="as-terms" style="grid-template-columns:repeat(${TM.length},minmax(0,1fr))">${bars}</div>`}`;
 }
-$('assBtn').addEventListener('click',()=>{closeMenu();openTools();TB_HOME='ass';{ASSTR=assTr();if(ASSTR){ASS.t=assFit(ASSTR.term,assTermes());assSave()}}tb.classList.add('wide');tb.innerHTML=assHtml();assDraw();$('tbX').focus({preventScroll:true})});
+/* nouvelle transaction (autre client, véhicule ou mode) : on repart sans aucune assurance, puis on ajoute une par une */
+function assNew(){const sig=[S.client||'',S.vehicle||'',S.mode||''].join('|');if(ASS.sig===sig)return;Object.assign(ASS,{sig,nv:true,mu:false,mg:false,inv:false,o:'ind',omg:'ind',oinv:'ind',ic:'car',id:'m24'});assSave()}
+$('assBtn').addEventListener('click',()=>{closeMenu();openTools();TB_HOME='ass';assNew();{ASSTR=assTr();if(ASSTR){ASS.t=assFit(ASSTR.term,assTermes());assSave()}}tb.classList.add('wide');tb.innerHTML=assHtml();assDraw();$('tbX').focus({preventScroll:true})});
 tb.addEventListener('change',e=>{if(e.target.id==='asShow'){ASS.show=e.target.checked;assSave();return}if(e.target.id!=='asHide')return;ASS.hide=e.target.checked;assSave();assDraw()});
 tb.addEventListener('input',e=>{if(e.target.id!=='asP')return;ASS.p=Math.max(0,parseFloat(e.target.value)||0);assSave();assDraw()});
 tb.addEventListener('change',e=>{const t=e.target;
