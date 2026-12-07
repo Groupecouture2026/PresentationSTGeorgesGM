@@ -243,7 +243,7 @@ button.mi{width:100%;background:none;border:0;text-align:left;cursor:pointer;fon
 .tb .em{opacity:.65;font-size:14px;padding:6px 0 10px}
 .tl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .tl input{min-width:0}.tl .u{grid-column:1/2}.tl .btn{grid-row:1/3;grid-column:2}
-@media print{#toolsBtn,#docsBtn,#finBtn,#memoBtn{display:none!important}}
+@media print{#toolsBtn,#docsBtn,#finBtn,#memoBtn,#assBtn{display:none!important}}
 .eqdot{width:9px;height:9px;border-radius:50%;background:#E24B4A;display:inline-block}
 .eqdot[hidden]{display:none}
 .tbadge{margin-left:auto;flex:none;font-size:11px;font-weight:700;color:#fff;background:#E24B4A;border-radius:999px;padding:2px 9px;letter-spacing:.04em;text-transform:uppercase}
@@ -507,6 +507,55 @@ button.it{width:100%;background:none;cursor:pointer;font:inherit;text-align:left
   .slide{min-height:0}
   .two{grid-template-columns:minmax(0,1fr);gap:8px}
 }
+
+/* calculatrice d'assurance */
+.as-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:4px 0 16px}
+.as-card .atx{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.as-in label{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:500}
+.as-in input,.as-in select{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface);font-size:18px;font-weight:600;color:var(--fg);width:100%;font-variant-numeric:tabular-nums}
+.as-seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.as-seg button{flex:1;border:0;background:var(--surface);color:var(--fg);padding:11px 8px;cursor:pointer;font-weight:600;font-size:14px}
+.as-seg button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.as-seg button:disabled{opacity:.4;cursor:not-allowed}
+.as-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.as-card{position:relative;text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);padding:16px;cursor:pointer;display:grid;gap:6px;align-content:start;transition:border-color .15s,transform .15s}
+.as-card:hover{border-color:var(--muted)}
+.as-card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+.as-card .ai{height:46px;color:var(--muted)}.as-card[aria-pressed="true"] .ai{color:var(--accent)}
+.as-card .nm{font:700 20px/1.05 var(--display);text-transform:uppercase;letter-spacing:.04em}
+.as-card .who{font-size:13px;color:var(--muted);min-height:2.6em}
+.as-card .apr{font:700 34px/1 var(--display);font-variant-numeric:tabular-nums;margin-top:4px}
+.as-card .apr small{font-size:15px;color:var(--muted);font-weight:600;margin-left:4px}
+.as-card .ck{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:none;place-items:center}
+.as-card[aria-pressed="true"] .ck{display:grid}
+.as-sum{display:none!important;margin-top:16px;border-radius:14px;background:var(--brand);color:#fff;padding:18px 20px;display:grid;gap:14px}
+.as-eq{display:flex;align-items:flex-end;gap:10px 18px;flex-wrap:wrap}
+.as-eq .l{font:600 12px var(--display);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.as-eq .v{font:700 30px/1 var(--display);font-variant-numeric:tabular-nums}
+.as-eq .op{font:500 28px/1 var(--display);opacity:.6;padding-bottom:2px}
+.as-eq .tot .v{font-size:46px}.as-eq .tot{margin-left:auto;text-align:right}
+.as-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.14)}
+.as-bar i{display:block;height:100%}.as-bar .b1{background:rgba(255,255,255,.6)}.as-bar .b2{background:var(--accent)}
+.as-lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;opacity:.85}.as-lg span{display:inline-flex;align-items:center;gap:6px}.as-lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.as-th{margin:18px 0 8px;font:600 14px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.as-terms{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:end}
+.as-tb{border:0;background:none;color:var(--fg);cursor:pointer;display:grid;gap:4px;justify-items:center;padding:4px 0;font-variant-numeric:tabular-nums}
+.as-tb .bv{font-size:12px;font-weight:600;color:var(--muted)}
+.as-tb .bk{width:100%;max-width:56px;border-radius:6px 6px 2px 2px;background:var(--surface-2);border:1px solid var(--line)}
+.as-tb .bt{font:600 14px var(--display);letter-spacing:.06em}
+.as-tb[aria-pressed="true"] .bk{background:var(--accent);border-color:var(--accent)}.as-tb[aria-pressed="true"] .bv{color:var(--fg)}
+.as-src{display:grid;gap:2px;border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:var(--surface-2)}.as-src b{font-size:18px;color:var(--fg);font-variant-numeric:tabular-nums}.as-src small{font-size:12px;font-weight:400}
+.as-blk{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0 0 14px;background:var(--surface)}
+.as-blk.off{background:var(--surface-2,var(--surface))}
+.as-bh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.as-bh h3{margin:0;font:700 18px/1.1 var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--fg)}
+.as-bh .as-seg{min-width:220px}
+.as-blk.off .as-bh h3{color:var(--muted)}
+.as-bo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0 0}
+.as-bo label{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:500}
+.as-blk .as-cards{margin-top:14px}
+.as-empty{padding:22px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--muted)}
+@media (max-width:700px){.as-in,.as-cards{grid-template-columns:minmax(0,1fr)}.as-card .who{min-height:0}.as-eq .tot{margin-left:0;text-align:left}.as-terms{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 
 <div class="app">
@@ -516,7 +565,8 @@ button.it{width:100%;background:none;cursor:pointer;font:inherit;text-align:left
       <button class="btn ic debb" id="docsBtn" type="button" aria-haspopup="dialog">Pour débuter</button>
       <button class="btn primary" id="editBtn" aria-expanded="false" aria-controls="panel">Modifier</button>
       <button class="btn ic" id="toolsBtn" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 12h18"/><path d="M10 12v2h4v-2"/></svg>Coffre à outils<span class="eqdot" id="eqDot" hidden title="Écart à couvrir dès la signature"></span></button>
-      <button class="capi" id="capInfo" type="button" hidden title="Coût capitalisé + protections importantes, avant taxes. Cliquer pour copier."></button>
+      <button class="btn ic" id="assBtn" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Assurance</button>
+      <button class="capi" id="capInfo" type="button" hidden style="display:none" title="Coût capitalisé + protections importantes, avant taxes. Cliquer pour copier."></button>
       <button class="btn ic" id="memoBtn" type="button" aria-haspopup="dialog">Aide-mémoire</button>
       <button class="btn ic" id="revealBtn" type="button" aria-pressed="false" hidden style="display:none">Afficher les prix</button>
       <button class="btn ic finb" id="finBtn" type="button" aria-haspopup="dialog">Finaliser</button>
@@ -1489,6 +1539,179 @@ $('memoBtn').addEventListener('click',()=>{closeMenu();openTools();TB_HOME='memo
 const homeHtml=()=>TB_HOME==='tx'?txHtml():TB_HOME==='memo'?memoHtml():TB_HOME==='fin'?finHtml():TB_HOME==='docs'?docsHtml():tbHtml();
 $('finBtn').addEventListener('click',()=>{closeMenu();openTools();TB_HOME='fin';tb.innerHTML=finHtml();$('tbX').focus({preventScroll:true})});
 $('docsBtn').addEventListener('click',()=>{closeMenu();openTools();TB_HOME='docs';tb.innerHTML=docsHtml();$('tbX').focus({preventScroll:true})});
+/* calculatrice d'assurance — prime mensuelle = paiement mensuel ÷ facteur (selon l'option et le terme) ; aux 2 semaines = (prime mensuelle × 12) ÷ 26.
+   Pour ajouter une assurance : ajouter un objet dans ASS_PROD avec ses termes et ses facteurs (ind, cos, conj). */
+const ASS_PROD=[
+  {id:'deces',nom:'Assurance décès',plan:'Standard',termes:[12,24,36,48,60,72,84,96],f:{
+    ind:[106.07,53.04,35.36,26.52,21.22,17.68,15.16,13.26],
+    cos:[106.07,53.04,35.36,26.52,21.22,17.68,15.16,13.26],
+    conj:[62.4,31.2,20.8,15.6,12.48,10.4,8.92,7.8]},
+  /* option vie et mutilation (chiffrier « Calculateur d'assurance ») : remplace la prime vie standard */
+  fm:{
+    ind:[96.39,48.23,32.14,24.1,19.29,16.07,13.78,12.05],
+    cos:[96.39,48.23,32.14,24.1,19.29,16.07,13.78,12.05],
+    conj:[56.71,28.37,18.91,14.18,11.34,9.46,8.1,7.09]},
+  /* maladie grave (chiffrier, financement) : s'ajoute à l'assurance vie */
+  mg:{
+    ind:[132.63,66.32,44.21,33.16,26.53,22.1,18.95,16.58],
+    cos:[132.63,66.32,44.21,33.16,26.53,22.1,18.95,16.58],
+    conj:[78.02,39.01,26.01,19.5,15.6,13,11.15,9.75]},
+  /* invalidité (chiffrier, financement) : délai (car = carence 30 jours, ret = 30 jours rétroactifs) × durée des prestations (m12, m24, c = complète) */
+  inv:{
+    car:{m12:{ind:[29.75,32.82,29.78,28.14,23.21,23.06,20.89,18.82],cos:[29.75,32.82,29.78,28.14,23.21,23.06,20.89,18.82],conj:[17.5,19.31,17.51,16.55,13.65,13.56,12.29,11.07]},
+      m24:{ind:[29.75,27.9,23.81,21.67,17.64,16.83,14.83,13.36],cos:[29.75,27.9,23.81,21.67,17.64,16.83,14.83,13.36],conj:[17.5,16.41,14,12.74,10.38,9.9,8.72,7.86]},
+      c:{ind:[29.75,27.9,22.45,19.06,15.32,15.22,13.79,12.42],cos:[29.75,27.9,22.45,19.06,15.32,15.22,13.79,12.42],conj:[17.5,16.41,13.21,11.21,9.01,8.95,8.11,7.31]}},
+    ret:{m12:{ind:[23.75,26.19,23.73,22.45,18.52,18.39,16.66,15.02],cos:[23.75,26.19,23.73,22.45,18.52,18.39,16.66,15.02],conj:[13.97,15.41,13.96,13.2,10.9,10.82,9.81,8.83]},
+      m24:{ind:[23.75,22.26,18.98,17.28,14.08,13.43,11.83,10.66],cos:[23.75,22.26,18.98,17.28,14.08,13.43,11.83,10.66],conj:[13.97,13.1,11.17,10.17,8.28,7.9,6.96,6.27]},
+      c:{ind:[23.75,22.26,17.91,15.22,12.23,12.14,11,9.91],cos:[23.75,22.26,17.91,15.22,12.23,12.14,11,9.91],conj:[13.97,13.09,10.54,8.95,7.19,7.14,6.47,5.83]}}},
+  /* location (chiffrier) : facteur sur le paiement (f, fm) et facteur sur le résiduel taxé (r, rm), 24 / 36 / 48 mois */
+  loc:{termes:[24,36,48],
+    f:{ind:[53.03,35.37,26.52],cos:[53.03,35.37,26.52],conj:[31.2,20.8,15.6]},
+    r:{ind:[871.24,964.08,1095.67],cos:[871.24,964.08,1095.67],conj:[512.47,567.19,644.41]},
+    fm:{ind:[48.22,32.15,24.1],cos:[48.22,32.15,24.1],conj:[28.37,18.91,14.18]},
+    rm:{ind:[746.72,859.89,971.18],cos:[746.72,859.89,971.18],conj:[439.27,505.85,571.19]},
+    /* maladie grave en location (chiffrier) : facteur sur le paiement (mgf) et sur le résiduel taxé (mgr) ; s'ajoute à l'assurance vie */
+    mgf:{ind:[66.31,44.19,33.14],cos:[66.31,44.19,33.14],conj:[39,26,19.5]},
+    mgr:{ind:[1045.53,1223.98,1378.28],cos:[1045.53,1223.98,1378.28],conj:[614.95,719.9,810.79]},
+    /* invalidité en location (chiffrier) : sur le paiement seulement (pas de résiduel) */
+    inv:{
+      car:{m12:{ind:[32.82,29.76,28.14],cos:[32.82,29.76,28.14],conj:[19.3,17.5,16.55]},m24:{ind:[27.9,23.8,21.66],cos:[27.9,23.8,21.66],conj:[16.41,14,12.75]},c:{ind:[27.9,22.45,19.06],cos:[27.9,22.45,19.06],conj:[16.41,13.21,11.21]}},
+      ret:{m12:{ind:[26.19,23.73,22.45],cos:[26.19,23.73,22.45],conj:[15.41,13.96,13.2]},m24:{ind:[22.26,18.98,17.28],cos:[22.26,18.98,17.28],conj:[13.09,11.17,10.17]},c:{ind:[22.26,17.91,15.21],cos:[22.26,17.91,15.21],conj:[13.09,10.54,8.95]}}}}}
+];
+/* taxe sur les primes d'assurance : 9 % */
+const ASS_TX=9;
+const assTx=b=>Math.round(b*ASS_TX)/100;
+const ASS_IC={
+  one:'<svg viewBox="0 0 64 46" height="46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="13" r="8"/><path d="M17 43c0-9 6.7-15 15-15s15 6 15 15"/></svg>',
+  cos:'<svg viewBox="0 0 64 46" height="46" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true"><g stroke="currentColor" opacity=".3"><circle cx="22" cy="14" r="7"/><path d="M9 42c0-8 5.8-13 13-13s13 5 13 13"/></g><g stroke="currentColor"><circle cx="42" cy="14" r="7"/><path d="M29 42c0-8 5.8-13 13-13s13 5 13 13"/></g></svg>',
+  two:'<svg viewBox="0 0 64 46" height="46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="22" cy="14" r="7"/><path d="M9 42c0-8 5.8-13 13-13s13 5 13 13"/><circle cx="42" cy="14" r="7"/><path d="M29 42c0-8 5.8-13 13-13s13 5 13 13"/></svg>'
+};
+const ASS_OPT=[
+  {k:'ind',t:'Individuel',w:'L’emprunteur principal est assuré.',ic:'one'},
+  {k:'cos',t:'Cosignataire seulement',w:'Seul le cosignataire est assuré.',ic:'cos'},
+  {k:'conj',t:'Protection conjointe',w:'L’emprunteur et le cosignataire sont tous les deux assurés.',ic:'two'}
+];
+let ASS={pi:0,p:0,t:84,fr:'m',o:'ind',mu:false,lm:'std',nv:false,mg:false,inv:false,omg:'ind',oinv:'ind',ic:'car',id:'m24'};
+/* le paiement vient de la transaction choisie dans « Modifier » (location ou financement) : paiement final mensuel, protections importantes du scénario affiché incluses. Comptant : saisie manuelle. */
+const ASS_RTX=14.975;let ASSTR=null;
+/* comme iCerts : chaque partie de la prime est coupée au cent (pas arrondie) */
+const assCut=v=>Math.floor(v*100+1e-7)/100;
+function assTr(){const md=S.mode==='loc'||S.mode==='fin'?S.mode:'';if(!md)return null;const SC=S.scen,k=[0,1,2].slice(0,SC.n).filter(i=>!SC.hide[i])[0]||0,cfg=S[md];const v=Object.assign({},cfg,{prot:cfg.prot.map(p=>Object.assign({},p,{imp:!!(p.sc&&p.sc[k])}))});const r=md==='loc'?calcLoc(v,true):calcFin(v,true),fm=Math.max(0,+r.total.m||0);let m=fm;
+  /* financement : l'assurance se calcule sur le paiement avant taxes (véhicule, frais et protections sans taxes) */
+  if(md==='fin'){const v0=Object.assign({},v,{tax:0,prot:v.prot.map(p=>Object.assign({},p,{tax:0})),fees:(v.fees||[]).map(f=>Object.assign({},f,{tax:0}))});m=Math.max(0,+calcFin(v0,true).total.m||0)}
+  return {md,m,fm,term:+cfg.term||0,res:Math.max(0,+cfg.residual||0)}}
+const assTermes=()=>{const P=assProd();return ASSTR&&ASSTR.md==='loc'&&P.loc?P.loc.termes:P.termes};
+/* terme de la transaction absent du tableau : facteurs du terme suivant (au plus le dernier) */
+const assFit=(t,L)=>{if(!(t>0))return L[L.length-1];const u=L.find(x=>x>=t);return u===undefined?L[L.length-1]:u};
+function assSrcHtml(){const t=ASSTR,fit=assFit(t.term,assTermes());return `<label>${t.md==='fin'?'Paiement mensuel avant taxes':'Paiement final mensuel'}<span class="as-src"><b>${money(t.m)}</b>${t.md==='fin'?`<small>+ ${money(t.fm-t.m)} de taxes = paiement final ${money(t.fm)}</small>`:''}<small>${MODE[t.md]} · ${t.term||0} mois${t.md==='loc'?' · résiduel '+money(t.res)+' + '+ASS_RTX.toLocaleString('fr-CA')+' % = '+money(t.res*(1+ASS_RTX/100)):''}${t.term>0&&fit!==t.term?' · facteurs '+fit+' mois':''}</small></span></label>`}
+try{const x=JSON.parse(localStorage.getItem('assurance-calc')||'null');if(x&&typeof x==='object')ASS=Object.assign(ASS,x)}catch(e){}
+const assSave=()=>{try{localStorage.setItem('assurance-calc',JSON.stringify(ASS))}catch(e){}};
+const assProd=()=>ASS_PROD[ASS.pi]||ASS_PROD[0];
+const assPer=()=>ASS.fr==='m'?'/ mois':'/ 2 sem.';
+/* prime selon la fréquence affichée, pour une option et un terme donnés */
+/* les 3 assurances : vie (ou vie et mutilation), maladie grave et invalidité ; chaque prime = paiement ÷ facteur, coupée au cent, puis additionnée. Location : vie, maladie grave et invalidité. */
+const assLbl=()=>{const a=ASS_KEYS.filter(([key])=>assOn(key)).map(([key])=>assName(key));return a.length?a.join(' + '):'Aucune assurance choisie'};
+/* chaque assurance a sa propre option (individuel, cosignataire seulement, conjointe) : vie = ASS.o, maladie grave = ASS.omg, invalidité = ASS.oinv */
+const ASS_KEYS=[['vie','Assurance vie'],['mg','Maladie grave'],['inv','Invalidité']];
+const assOpt=key=>key==='vie'?(ASS.o||'ind'):(ASS['o'+key]||'ind');
+const assOn=key=>{const P=assProd(),loc=!!(ASSTR&&ASSTR.md==='loc');if(key==='vie')return !ASS.nv;if(key==='mg')return !!ASS.mg&&(!loc||!!(P.loc&&P.loc.mgf));if(key==='inv')return !!ASS.inv&&!!assInvT(loc);return false};
+const ASS_IC_L={car:'Carence 30 jours',ret:'30 jours rétroactifs'},ASS_ID_L={m12:'12 mois',m24:'24 mois',c:'Complète'};
+/* table d'invalidité selon le délai et la durée choisis */
+const assInvT=loc=>{const P=assProd(),I=loc?(P.loc&&P.loc.inv):P.inv;return I&&I[ASS.ic||'car']?I[ASS.ic||'car'][ASS.id||'m24']:null};
+const assName=key=>key==='vie'?(ASS.mu?'Vie et mutilation':'Vie'):key==='mg'?'Maladie grave':'Invalidité ('+ASS_IC_L[ASS.ic||'car'].toLowerCase()+', '+ASS_ID_L[ASS.id||'m24'].toLowerCase()+')';
+/* prime d'une assurance pour une option et un terme (fréquence affichée) */
+function assOne(key,k,t){
+  const P=assProd(),tr=ASSTR,b0=Math.max(0,+ASS.p||0),pm=tr?tr.m:(ASS.fr==='m'?b0:b0*26/12);if(!pm)return 0;
+  if(key==='vie')return assVie(k,t);
+  const loc=!!(tr&&tr.md==='loc');let r=0;
+  if(loc&&key==='inv'){const T=assInvT(true),i=P.loc.termes.indexOf(t),f=T&&i>=0?(T[k]||[])[i]:0;if(!f)return 0;r=assCut(pm/f)}
+  else if(key==='inv'){const T=assInvT(false),i=P.termes.indexOf(t),f=T&&i>=0?(T[k]||[])[i]:0;if(!f)return 0;r=assCut(pm/f)}
+  else if(loc){if(key!=='mg'||!(P.loc&&P.loc.mgf))return 0;const Lc=P.loc,i=Lc.termes.indexOf(t),f=i<0?0:(Lc.mgf[k]||[])[i],fr=i<0?0:(Lc.mgr[k]||[])[i];if(!f)return 0;r=assCut(pm/f)+(ASS.lm==='pay'||!fr?0:assCut(tr.res*(1+ASS_RTX/100)/fr))}
+  else{const FS=P[key],i=P.termes.indexOf(t),f=FS&&i>=0?(FS[k]||[])[i]:0;if(!f)return 0;r=assCut(pm/f)}
+  return Math.round((ASS.fr==='m'?r:r*12/26)*100)/100;
+}
+function assParts(t){const out=[];ASS_KEYS.forEach(([key])=>{if(!assOn(key))return;const v=assOne(key,assOpt(key),t);if(v)out.push({key,n:assName(key),o:assOpt(key),v})});return out}
+function assPrime(t){return Math.round(assParts(t).reduce((a,x)=>a+x.v,0)*100)/100}
+function assVie(k,t){
+  const P=assProd(),tr=ASSTR,b0=Math.max(0,+ASS.p||0),pm=tr?tr.m:(ASS.fr==='m'?b0:b0*26/12);if(!pm)return 0;let r;
+  if(tr&&tr.md==='loc'&&P.loc){const L=P.loc,i=L.termes.indexOf(t);if(i<0)return 0;const f=(ASS.mu?L.fm:L.f)[k][i],fr=(ASS.mu?L.rm:L.r)[k][i];r=assCut(pm/f)+(ASS.lm==='pay'?0:assCut(tr.res*(1+ASS_RTX/100)/fr))}
+  else{const FS=ASS.mu&&P.fm?P.fm:P.f,i=P.termes.indexOf(t),f=i<0?0:(FS[k]||[])[i];if(!f)return 0;r=assCut(pm/f)}
+  
+        /* paiement ramené au mois */
+                            /* résultat mensuel */
+  return Math.round((ASS.fr==='m'?r:r*12/26)*100)/100;
+}
+function assHtml(){
+  ASSTR=assTr();const P=assProd(),TM=assTermes();if(ASSTR)ASS.t=assFit(ASSTR.term,TM);else if(!TM.includes(+ASS.t))ASS.t=TM[TM.length-1];
+  const prodSel=ASS_PROD.length>1?`<label>Assurance<select id="asPi">${ASS_PROD.map((x,i)=>`<option value="${i}"${i===ASS.pi?' selected':''}>${esc(x.nom+' · '+x.plan)}</option>`).join('')}</select></label>`:'';
+  return `<button type="button" class="sl-x" id="tbX" aria-label="Fermer">×</button>
+  <div class="eyebrow">${esc(assLbl())}${ASSTR?' · '+MODE[ASSTR.md]:''}</div>
+  <h2 id="tbT" style="margin:4px 36px 14px 0">Calculatrice d’assurance</h2>
+  <div class="as-in">${prodSel}
+    ${ASSTR?assSrcHtml():`<label><span id="asPl">${ASS.fr==='m'?'Paiement mensuel':'Paiement aux 2 semaines'}</span><input type="number" id="asP" inputmode="decimal" min="0" step="0.01" placeholder="0,00" value="${ASS.p||''}"></label>`}
+    <label>Terme<select id="asT"${ASSTR?' disabled title="Terme de la transaction : il se change dans « Modifier »"':''}>${TM.map(t=>`<option value="${t}"${t===+ASS.t?' selected':''}>${t} mois</option>`).join('')}</select></label>
+    <label>Fréquence<span class="as-seg" role="group" aria-label="Fréquence"><button type="button" data-asf="m" aria-pressed="${ASS.fr==='m'}">Mensuel</button><button type="button" data-asf="b" aria-pressed="${ASS.fr==='b'}">Aux 2 semaines</button></span></label>
+    ${ASSTR&&ASSTR.md==='loc'?`<label>Méthode (location)<span class="as-seg" role="group" aria-label="Méthode de calcul en location"><button type="button" data-aslm="std" aria-pressed="${ASS.lm!=='pay'}">Standard (résiduel)</button><button type="button" data-aslm="pay" aria-pressed="${ASS.lm==='pay'}">Paiements seulement</button></span></label>`:''}
+  </div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;cursor:pointer;margin:0 0 12px"><input type="checkbox" id="asHide"${ASS.hide?' checked':''} style="width:18px;height:18px;accent-color:var(--accent);margin:0">Masquer les options non choisies</label><div id="asOut"></div>`;
+}
+/* redessine les sections sans rebâtir la fenêtre (garde la position de défilement) */
+function assRe(){const e=tb.querySelector('.eyebrow');if(e)e.textContent=assLbl()+(ASSTR?' · '+MODE[ASSTR.md]:'');assDraw()}
+function assDraw(){
+  const o=$('asOut');if(!o)return;ASSTR=assTr();if(ASSTR)ASS.t=assFit(ASSTR.term,assTermes());const P=assProd(),t=+ASS.t,p=ASSTR?ASSTR.m:Math.max(0,+ASS.p||0),per=assPer();
+  const act=ASS_KEYS.filter(([key])=>assOn(key));
+  const seg=(lbl,attr,opts)=>`<span class="as-seg" role="group" aria-label="${lbl}">${opts.map(([v,txt,on])=>`<button type="button" ${attr}="${v}" aria-pressed="${!!on}">${txt}</button>`).join('')}</span>`;
+  const cardsOf=key=>{const sel=assOpt(key);return `<div class="as-cards"${ASS.hide?' style="grid-template-columns:minmax(0,1fr)"':''}>${ASS_OPT.filter(x=>!ASS.hide||x.k===sel).map(x=>{const v=p?assOne(key,x.k,t):0,tx=assTx(v);return `<button type="button" class="as-card" data-aso="${key}:${x.k}" aria-pressed="${x.k===sel}"><span class="ck">✓</span><span class="ai">${ASS_IC[x.ic]}</span><span class="nm">${x.t}</span><span class="who">${x.w}</span>${p?`<span class="apr">${money(v+tx)}<small>${per}</small></span><span class="atx">${money(v)} + ${money(tx)} de taxes</span>`:''}</button>`}).join('')}</div>`};
+  const blk=(key,title,ctl,extra)=>{const on=assOn(key);return `<section class="as-blk${on?'':' off'}"><div class="as-bh"><h3>${title}</h3>${ctl}</div>${on&&extra?`<div class="as-bo">${extra}</div>`:''}${on?cardsOf(key):''}</section>`};
+  const ic=ASS.ic||'car',id=ASS.id||'m24';
+  const blocks=
+    blk('vie','Assurance vie',seg('Assurance vie','data-asm',[['0','Vie',!ASS.nv&&!ASS.mu]].concat(P.fm?[['1','Vie et mutilation',!ASS.nv&&!!ASS.mu]]:[]).concat([['n','Aucune',!!ASS.nv]])))+
+    blk('mg','Maladie grave',seg('Maladie grave','data-asmg',[['1','Oui',!!ASS.mg],['0','Non',!ASS.mg]]))+
+    blk('inv','Invalidité',seg('Invalidité','data-asinv',[['1','Oui',!!ASS.inv],['0','Non',!ASS.inv]]),
+      `<label>Délai${seg('Délai','data-asic',[['car','Carence 30 jours',ic==='car'],['ret','30 jours rétroactifs',ic==='ret']])}</label><label>Durée des prestations${seg('Durée des prestations','data-asid',[['m12','12 mois',id==='m12'],['m24','24 mois',id==='m24'],['c','Complète',id==='c']])}</label>`);
+  if(!act.length){o.innerHTML=blocks+`<p class="as-empty">Aucune assurance choisie : choisissez au moins une assurance.</p>`;return}
+  if(!p){o.innerHTML=blocks+`<p class="as-empty" style="margin-top:16px">${ASSTR?'Le paiement final de la transaction est à 0 $ : entrez les chiffres dans « Modifier ».':'Entrez le paiement pour voir la prime de chaque option.'}</p>`;return}
+  const cards=blocks;
+  const parts=assParts(t),pr=assPrime(t),tx=assTx(pr),tt=pr+tx,oT=k=>(ASS_OPT.find(x=>x.k===k)||ASS_OPT[0]).t,plan=(ASSTR&&ASSTR.md==='loc'?(ASS.lm==='pay'?'Paiements seulement · ':'Standard (avec résiduel) · '):'');
+  const choix=parts.map(z=>`<div style="font:700 20px/1.2 var(--display)">${esc(z.n)} : ${esc(oT(z.o))} <span style="opacity:.75;font:600 14px var(--body,inherit)">${money(z.v)}</span></div>`).join('');
+  const TM=assTermes(),vals=TM.map(x=>{const b=assPrime(x);return b+assTx(b)}),mx=Math.max(...vals,0.01);
+  const bars=TM.map((x,i)=>`<button type="button" class="as-tb" data-ast="${x}" aria-pressed="${x===t}" title="${x} mois : ${money(vals[i])} ${per}"><span class="bv">${money(vals[i])}</span><span class="bk" style="height:${Math.max(8,Math.round(vals[i]/mx*90))}px"></span><span class="bt">${x} m</span></button>`).join('');
+  o.innerHTML=`${cards}
+  <div class="as-sum" aria-live="polite">
+    <div class="as-eq">
+      <div><div class="l">${parts.length>1?'Options choisies':'Option choisie'}</div>${choix||'<div class="v" style="font-size:26px">—</div>'}<div style="opacity:.75;font-size:13px;margin-top:6px">${esc(plan)}${t} mois</div></div>
+    </div>
+    <div class="as-eq">
+      <div><div class="l">Paiement d’assurance de base</div><div class="v">${money(pr)}</div></div>
+      <div class="op">+</div>
+      <div><div class="l">Taxes (${ASS_TX} %)</div><div class="v">${money(tx)}</div></div>
+      <div class="op">=</div>
+      <div class="tot"><div class="l">Total ${ASS.fr==='m'?'mensuel':'aux 2 semaines'}</div><div class="v">${money(tt)}</div></div>
+    </div>
+    <div class="as-bar" aria-hidden="true"><i class="b1" style="width:${tt?pr/tt*100:0}%"></i><i class="b2" style="width:${tt?tx/tt*100:0}%"></i></div>
+    <div class="as-lg"><span><i style="background:rgba(255,255,255,.6)"></i>Base</span><span><i style="background:var(--accent)"></i>Taxes ${ASS_TX} %</span><span>Prélevé séparément du paiement auto</span></div>
+  </div>
+  ${ASSTR?'':`<div class="as-th">Vos choix : la prime selon le terme, taxes incluses</div>`}
+  ${ASSTR?'':`<div class="as-terms" style="grid-template-columns:repeat(${TM.length},minmax(0,1fr))">${bars}</div>`}`;
+}
+$('assBtn').addEventListener('click',()=>{closeMenu();openTools();TB_HOME='ass';{ASSTR=assTr();if(ASSTR){ASS.t=assFit(ASSTR.term,assTermes());assSave()}}tb.classList.add('wide');tb.innerHTML=assHtml();assDraw();$('tbX').focus({preventScroll:true})});
+tb.addEventListener('change',e=>{if(e.target.id!=='asHide')return;ASS.hide=e.target.checked;assSave();assDraw()});
+tb.addEventListener('input',e=>{if(e.target.id!=='asP')return;ASS.p=Math.max(0,parseFloat(e.target.value)||0);assSave();assDraw()});
+tb.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='asT'&&!assTr()){ASS.t=+t.value;assSave();assDraw();return}
+  if(t.id==='asPi'){ASS.pi=+t.value;assSave();tb.innerHTML=assHtml();assDraw();return}});
+tb.addEventListener('click',e=>{
+  const f=e.target.closest('[data-asf]');
+  if(f){const nf=f.dataset.asf;if(nf!==ASS.fr&&assTr()){ASS.fr=nf;assSave();tb.innerHTML=assHtml();assDraw();return}if(nf!==ASS.fr){const p=+ASS.p||0;if(p)ASS.p=Math.round((nf==='b'?p*12/26:p*26/12)*100)/100;ASS.fr=nf;assSave();tb.querySelectorAll('[data-asf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.asf===nf));$('asPl').textContent=nf==='m'?'Paiement mensuel':'Paiement aux 2 semaines';$('asP').value=ASS.p||'';assDraw()}return}
+  const lm=e.target.closest('[data-aslm]');if(lm){ASS.lm=lm.dataset.aslm;assSave();tb.innerHTML=assHtml();assDraw();return}
+  const mu=e.target.closest('[data-asm]');if(mu){ASS.nv=mu.dataset.asm==='n';if(!ASS.nv)ASS.mu=mu.dataset.asm==='1';assSave();assRe();return}
+  const mg=e.target.closest('[data-asmg]');if(mg){ASS.mg=mg.dataset.asmg==='1';assSave();assRe();return}
+  const ic=e.target.closest('[data-asic]');if(ic){ASS.ic=ic.dataset.asic;assSave();assRe();return}
+  const idd=e.target.closest('[data-asid]');if(idd){ASS.id=idd.dataset.asid;assSave();assRe();return}
+  const iv=e.target.closest('[data-asinv]');if(iv&&!iv.disabled){ASS.inv=iv.dataset.asinv==='1';assSave();assRe();return}
+  const c=e.target.closest('[data-aso]');if(c){const [key,k]=c.dataset.aso.split(':');if(key==='vie')ASS.o=k;else ASS['o'+key]=k;assSave();assDraw();return}
+  const b=e.target.closest('[data-ast]');if(b&&assTr())return;if(b){ASS.t=+b.dataset.ast;assSave();const s=$('asT');if(s)s.value=ASS.t;assDraw()}});
+
 tov.addEventListener('click',async e=>{
   const l=e.target.closest('a[data-blob="1"]');
   if(l){e.preventDefault();const u=l.getAttribute('href');
@@ -1573,8 +1796,8 @@ function garDraw(){
   const L=46,T=12,W=300,H=210,x=v=>L+v/xMax*W,y=v=>T+H-v/yMax*H,tx='font-size:11px;fill:var(--muted)';
   let s=`<rect x="${L}" y="${T}" width="${W}" height="${H}" fill="#F7C1C1"/><rect x="${L}" y="${y(LK)}" width="${x(LA)-L}" height="${T+H-y(LK)}" fill="#B5D4F4"/><rect x="${L}" y="${y(FK)}" width="${x(FA)-L}" height="${T+H-y(FK)}" fill="#C0DD97"/>`;
   const eF0=Math.min(FA,FK/K);
-  if(G.hl){const gx=x(FA),gy=y(FK),B=T+H,R=L+W;s+=`<defs><pattern id="gHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#E24B4A" fill-opacity=".12"/><rect width="4" height="9" fill="#E24B4A" fill-opacity=".5"/></pattern></defs><path d="M${L} ${T}H${R}V${B}H${gx}V${gy}H${L}Z" fill="url(#gHatch)" stroke="#E24B4A" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round"/>`;
-    if(eF0<Y){const lb='Sans garantie complète : '+gMo(Y-eF0),lw=lb.length*5.6+16;s+=`<rect x="${L+6}" y="${T+6}" width="${lw}" height="18" rx="9" fill="#E24B4A"/><text x="${L+14}" y="${T+19}" style="font-size:11px;font-weight:700;fill:#fff">${lb}</text>`}}
+  if(G.hl){/* zone hachurée limitée au terme du client (possession × km) : ne dépasse jamais sa fin de possession */const R=x(Y),Tp=y(tot),gx=Math.min(x(FA),R),gy=Math.max(y(FK),Tp),B=T+H;if(gx<R||gy>Tp)s+=`<defs><pattern id="gHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#E24B4A" fill-opacity=".12"/><rect width="4" height="9" fill="#E24B4A" fill-opacity=".5"/></pattern></defs><path d="M${L} ${Tp}H${R}V${B}H${gx}V${gy}H${L}Z" fill="url(#gHatch)" stroke="#E24B4A" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round"/>`;
+    if(eF0<Y){const lb='Sans garantie complète : '+gMo(Y-eF0),lw=lb.length*5.6+16;s+=`<rect x="${L+6}" y="${Tp+6}" width="${lw}" height="18" rx="9" fill="#E24B4A"/><text x="${L+14}" y="${Tp+19}" style="font-size:11px;font-weight:700;fill:#fff">${lb}</text>`}}
   for(let v=0;v<=yMax;v+=st)s+=`<line x1="${L}" x2="${L+W}" y1="${y(v)}" y2="${y(v)}" stroke="#000" stroke-opacity=".07"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" style="${tx}">${Math.round(v/1000)}k</text>`;
   for(let a=0;a<=xMax;a++)s+=`<text x="${x(a)}" y="${T+H+15}" text-anchor="middle" style="${tx}">${a===0?'Neuf':a}</text>`;
   s+=`<text x="${L+W/2}" y="${T+H+33}" text-anchor="middle" style="${tx}">Années de possession</text>`;
