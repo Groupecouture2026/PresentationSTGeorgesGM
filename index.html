@@ -1616,12 +1616,11 @@ function assMainHtml(){
   if(!REVEAL||!(S.mode==='loc'||S.mode==='fin')||!ASS.show)return '';
   const keep=ASSTR;ASSTR=assTr();
   try{
-    if(!ASSTR||!ASSTR.m)return '';const t=assFit(ASSTR.term,assTermes()),fr0=ASS.fr,v={};
-    ASS.fr='m';const pm=assPrime(t),parts=assParts(t);ASS.fr='b';const pb=assPrime(t);ASS.fr=fr0;
-    if(!pm)return '';v.m=pm+assTx(pm);v.b=pb+assTx(pb);v.w=Math.round(v.m*12/52*100)/100;
-    const keys=(LASTKEYS||['m']).filter(k=>v[k]!=null),oT=k=>(ASS_OPT.find(x=>x.k===k)||ASS_OPT[0]).t;
-    return `<div class="as-main"><div class="ah">Assurance crédit <span>prélevée séparément, taxes incluses</span></div>
-      <div class="pair ${keys.length===1?'one':keys.length===3?'n3':''}">${keys.map(k=>`<div><div class="k">${FREQ[k].l}</div><div class="num">${money(v[k])}</div></div>`).join('')}</div>
+    /* fréquence : celle choisie dans la calculatrice d'assurance (mensuel ou aux 2 semaines), jamais celle du paiement auto */
+    if(!ASSTR||!ASSTR.m)return '';const t=assFit(ASSTR.term,assTermes()),pr=assPrime(t),parts=assParts(t);if(!pr)return '';
+    const fr=ASS.fr==='b'?'b':'m',oT=k=>(ASS_OPT.find(x=>x.k===k)||ASS_OPT[0]).t;
+    return `<div class="as-main"><div class="ah">Assurance crédit <span>prélevée séparément du paiement auto, taxes incluses</span></div>
+      <div class="pair one"><div><div class="k">${FREQ[fr].l}</div><div class="num">${money(pr+assTx(pr))}</div></div></div>
       <ul>${parts.map(z=>`<li>${esc(z.n)} · ${esc(oT(z.o))}</li>`).join('')}</ul></div>`;
   }finally{ASSTR=keep}
 }
