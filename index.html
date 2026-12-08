@@ -1585,7 +1585,8 @@ const ASS_PROD=[
 ];
 /* taxe sur les primes d'assurance : 9 % */
 const ASS_TX=9;
-const assTx=b=>Math.round(b*ASS_TX)/100;
+/* location : la taxe de 9 % fait déjà partie du montant, on ne l'ajoute pas */
+const assTx=b=>ASSTR&&ASSTR.md==='loc'?0:Math.round(b*ASS_TX)/100;
 const ASS_IC={
   one:'<svg viewBox="0 0 64 46" height="46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="13" r="8"/><path d="M17 43c0-9 6.7-15 15-15s15 6 15 15"/></svg>',
   cos:'<svg viewBox="0 0 64 46" height="46" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true"><g stroke="currentColor" opacity=".3"><circle cx="22" cy="14" r="7"/><path d="M9 42c0-8 5.8-13 13-13s13 5 13 13"/></g><g stroke="currentColor"><circle cx="42" cy="14" r="7"/><path d="M29 42c0-8 5.8-13 13-13s13 5 13 13"/></g></svg>',
@@ -1680,7 +1681,7 @@ function assDraw(){
   const o=$('asOut');if(!o)return;ASSTR=assTr();if(ASSTR)ASS.t=assFit(ASSTR.term,assTermes());const P=assProd(),t=+ASS.t,p=ASSTR?ASSTR.m:Math.max(0,+ASS.p||0),per=assPer();
   const act=ASS_KEYS.filter(([key])=>assOn(key));
   const seg=(lbl,attr,opts)=>`<span class="as-seg" role="group" aria-label="${lbl}">${opts.map(([v,txt,on])=>`<button type="button" ${attr}="${v}" aria-pressed="${!!on}">${txt}</button>`).join('')}</span>`;
-  const cardsOf=key=>{const sel=assOpt(key);return `<div class="as-cards"${ASS.hide?' style="grid-template-columns:minmax(0,1fr)"':''}>${ASS_OPT.filter(x=>!ASS.hide||x.k===sel).map(x=>{const v=p?assOne(key,x.k,t):0,tx=assTx(v);return `<button type="button" class="as-card" data-aso="${key}:${x.k}" aria-pressed="${x.k===sel}"><span class="ck">✓</span><span class="ai">${ASS_IC[x.ic]}</span><span class="nm">${x.t}</span><span class="who">${x.w}</span>${p?`<span class="apr">${money(v+tx)}<small>${per}</small></span><span class="atx">${money(v)} + ${money(tx)} de taxes</span>`:''}</button>`}).join('')}</div>`};
+  const cardsOf=key=>{const sel=assOpt(key);return `<div class="as-cards"${ASS.hide?' style="grid-template-columns:minmax(0,1fr)"':''}>${ASS_OPT.filter(x=>!ASS.hide||x.k===sel).map(x=>{const v=p?assOne(key,x.k,t):0,tx=assTx(v);return `<button type="button" class="as-card" data-aso="${key}:${x.k}" aria-pressed="${x.k===sel}"><span class="ck">✓</span><span class="ai">${ASS_IC[x.ic]}</span><span class="nm">${x.t}</span><span class="who">${x.w}</span>${p?`<span class="apr">${money(v+tx)}<small>${per}</small></span><span class="atx">${ASSTR&&ASSTR.md==='loc'?'Taxe de 9 % déjà incluse':`${money(v)} + ${money(tx)} de taxes`}</span>`:''}</button>`}).join('')}</div>`};
   const blk=(key,title,ctl,extra)=>{const on=assOn(key);return `<section class="as-blk${on?'':' off'}"><div class="as-bh"><h3>${title}</h3>${ctl}</div>${on&&extra?`<div class="as-bo">${extra}</div>`:''}${on?cardsOf(key):''}</section>`};
   const ic=ASS.ic||'car',id=ASS.id||'m24';
   const blocks=
