@@ -1,4 +1,24 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.bd{position:relative;overflow:hidden;margin-top:24px;max-width:680px;border-radius:18px;padding:18px 22px 18px 128px;min-height:118px;background:linear-gradient(120deg,#FFF4E0 0%,#FFE4EC 52%,#E3EEFF 100%);color:#1B2230;border:1px solid rgba(0,0,0,.06);box-shadow:0 10px 30px -18px rgba(30,40,60,.45)}
+.bd-bl{position:absolute;left:12px;top:50%;width:104px;height:124px;transform:translateY(-50%)}
+.bd-bl .b1{animation:bdBob 3.4s ease-in-out infinite}.bd-bl .b2{animation:bdBob 3.9s ease-in-out -.8s infinite}.bd-bl .b3{animation:bdBob 3.1s ease-in-out -1.6s infinite}
+@keyframes bdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.bd-tx{position:relative;z-index:1}
+.bd-k{display:inline-block;font:700 11px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;background:#fff;color:#C8102E;padding:6px 10px;border-radius:999px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.bd-t{margin-top:8px;font:700 clamp(20px,2.4vw,26px)/1.12 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.bd-w{margin:6px 0 0;font-size:15px;line-height:1.45;color:#3A4354;max-width:52ch}
+.bd .cf{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;opacity:.85;animation:bdFall linear infinite}
+@keyframes bdFall{0%{transform:translateY(-10px) rotate(0)}100%{transform:translateY(170px) rotate(540deg)}}
+@media (max-width:560px){.bd{padding:16px 16px 16px 96px}.bd-bl{width:78px;height:96px;left:8px}}
+@media (prefers-reduced-motion:reduce){.bd .cf,.bd-bl g{animation:none}.bd .cf{display:none}}
+@media print{.bd{display:none!important}}
+.bd.ev{padding-left:118px}
+.ev-ic{position:absolute;left:18px;top:50%;margin-top:-40px;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:rgba(255,255,255,.75);box-shadow:0 6px 18px -8px rgba(0,0,0,.35);animation:bdBob 3.6s ease-in-out infinite}
+.bd.dk{color:#fff;border-color:rgba(255,255,255,.12)}.bd.dk .bd-w{color:rgba(255,255,255,.88)}.bd.dk .ev-ic{background:rgba(255,255,255,.16)}
+.bd .ev-p{background:none!important;width:auto;height:auto;font-style:normal;font-size:15px;line-height:1;opacity:.9}
+.bd + .bd{margin-top:12px}
+@media (max-width:560px){.bd.ev{padding-left:92px}.ev-ic{width:62px;height:62px;margin-top:-31px;font-size:34px;left:12px}}
+@media (prefers-reduced-motion:reduce){.ev-ic{animation:none}}
+</style></head><body>
 <title>Proposition client</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
@@ -621,6 +641,9 @@ button.it{width:100%;background:none;cursor:pointer;font:inherit;text-align:left
       <label class="f">Courriel du client<input type="email" id="email" placeholder="client@exemple.com" autocomplete="off" style="text-align:left"></label>
       <label class="f">Nom du client<input type="text" id="client" placeholder="Nom du client" autocomplete="off"></label>
       <label class="f">Véhicule<input type="text" id="vehicle" placeholder="Véhicule" autocomplete="off"></label>
+      <label class="f">Date de naissance (facultatif)<input type="date" id="bday"></label>
+      <p class="hint">Sert seulement au souhait d’anniversaire sur la page couverture (7 jours avant, le jour même et jusqu’à 7 jours après). Elle n’est ni imprimée ni envoyée.</p>
+      <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="fetes" style="width:18px;height:18px;margin:0">Vœux des fêtes et jours spéciaux sur la couverture</label>
       <label class="f">Offre valide jusqu’au<input type="date" id="valid"></label>
       <label class="f">Mention imprimée<input type="text" id="legal"></label>
       <p class="hint">À l’impression seulement : logo St-Georges, date du jour, nom du client, date de validité et cette mention.</p>
@@ -1172,6 +1195,7 @@ function render(){
   const pair=p=>`<div class="pair ${keys.length===1?'one':keys.length===3?'n3':''}">${keys.map(k=>`<div><div class="k">${F[k].l}</div><div class="num">${money(p[k])}</div></div>`).join('')}</div>`;
   const cols=p=>keys.map(k=>`<td>${money(p[k])}</td>`).join('');
 
+  const bdH=bdHtml()+evHtml();
   $('s0').innerHTML=`
     <div style="display:flex;flex-direction:column;justify-content:center;min-height:430px">
       ${eb(isCash?'Proposition au comptant':'Proposition de '+modeName.toLowerCase())}
@@ -1185,6 +1209,7 @@ function render(){
         ${(isFin||isCash)&&c.sum.down>0?`<span class="chip">Mise de fond ${money(c.sum.down)}</span>`:''}
         ${REVEAL?`<span class="chip">${c.items.length} protection${c.items.length>1?'s':''} retenue${c.items.length>1?'s':''}</span>`:''}
       </div>
+      ${bdH}
     </div>`;
 
   const lockedHtml=t=>`${eb(t)}<h2>Les prix sont masqués</h2><div class="lockbox"><b>Choisissez d’abord les protections importantes</b><span>Glissez les interrupteurs dans « Votre parcours », puis affichez les prix pour voir le détail et le total.</span><button type="button" class="btn primary lockbtn" data-reveal>Afficher les prix</button></div>`;
@@ -1344,7 +1369,7 @@ function fill(){
   $('paramsLegend').textContent=md==='cash'?'Comptant et financement hebdomadaire':MODE[md];
   $('freq').innerHTML=FREQ_OPTS[md].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
   $('freq').value=cfg.freq;$('freq').closest('label').hidden=md==='cash';
-  $('showTot').checked=S.showTotal!==false;$('email').value=S.email||'';$('client').value=S.client==='Nom du client'?'':S.client;$('vehicle').value=S.vehicle==='Véhicule'?'':S.vehicle;$('valid').value=S.valid||'';$('legal').value=S.legal||'';
+  $('showTot').checked=S.showTotal!==false;$('email').value=S.email||'';$('client').value=S.client==='Nom du client'?'':S.client;$('vehicle').value=S.vehicle==='Véhicule'?'':S.vehicle;$('bday').value=S.bday||'';$('fetes').checked=S.fetes!==false;$('valid').value=S.valid||'';$('legal').value=S.legal||'';
   $('cBrand').value=S.cBrand;$('cAccent').value=S.cAccent;$('brandCol').checked=S.brandCol!==false;
   $('logoSel').innerHTML=LOGO_ORD.map(i=>[LOGOS[i],i]).map(([l,i])=>`<label style="display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer"><input type="checkbox" data-logo="${i}"${S.logos&&S.logos[i]?' checked':''} style="width:18px;height:18px;accent-color:var(--accent);margin:0">${esc(l[0])}</label>`).join('');
   $('params').innerHTML=FIELDS[md].map(([k,l,st])=>`<label class="f">${esc(l)}<input type="number" step="${st}" data-k="${k}" value="${cfg[k]===null?'':cfg[k]}"${k==='credit'?' placeholder="= échange"':''}></label>`).join('');
@@ -1360,7 +1385,8 @@ $('modeFin').addEventListener('click',()=>setMode('fin'));
 $('modeCash').addEventListener('click',()=>setMode('cash'));
 $('showTot').addEventListener('change',e=>{S.showTotal=e.target.checked;render()});
 $('freq').addEventListener('change',e=>{S[S.mode].freq=e.target.value;render()});
-['email','client','vehicle','valid','legal'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;if(k==='client'&&!S.client.trim())S.client='Nom du client';if(k==='vehicle'&&!S.vehicle.trim())S.vehicle='Véhicule';render()}));
+$('fetes').addEventListener('change',e=>{S.fetes=e.target.checked;render()});
+['email','client','vehicle','valid','legal','bday'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;if(k==='client'&&!S.client.trim())S.client='Nom du client';if(k==='vehicle'&&!S.vehicle.trim())S.vehicle='Véhicule';render()}));
 /* pneus et jantes : terme choisi selon le terme du contrat (48 mois et plus = 48 ; 32 à 47 = 36 ; moins de 32 = 24) */
 function pnAuto(m){
   const t=+S[m].term||0;if(!(t>0))return;
@@ -1490,6 +1516,51 @@ function txOpen(id){
   const r=txAll().find(x=>x.id===id);if(!r)return;
   try{TX_DATA.forEach(k=>{if(r.data[k]!==undefined)localStorage.setItem(k,k==='proposition-v4'?txKeep(r.data[k]):r.data[k]);else localStorage.removeItem(k)});localStorage.setItem(TX_CUR,id);if(r.ass){let c={};try{c=JSON.parse(localStorage.getItem('assurance-calc')||'{}')||{}}catch(e){}localStorage.setItem('assurance-calc',JSON.stringify(Object.assign(c,r.ass)))}sessionStorage.setItem('tx-msg','Transaction ouverte : '+r.n+'.')}catch(e){}
   location.reload();
+}
+/* anniversaire du client : écart en jours avec la date de fête la plus proche (le 29 février devient le 28 les autres années) */
+function bdDiff(v){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));if(!m)return null;
+  const mo=+m[2]-1,da=+m[3],now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let best=null;[-1,0,1].forEach(o=>{const y=now.getFullYear()+o,leap=(y%4===0&&y%100!==0)||y%400===0,d=new Date(y,mo,mo===1&&da===29&&!leap?28:da),df=Math.round((d-t0)/864e5);if(best===null||Math.abs(df)<Math.abs(best))best=df});
+  return best;
+}
+const BD_SVG=`<svg class="bd-bl" viewBox="0 0 100 120" aria-hidden="true"><g class="b1"><path d="M30 62 Q28 80 34 96 Q38 108 33 118" fill="none" stroke="#9aa3b2" stroke-width="1.2"/><ellipse cx="30" cy="36" rx="20" ry="25" fill="#E8475F"/><path d="M27 61 l3 5 l3 -5z" fill="#E8475F"/><ellipse cx="23" cy="27" rx="5" ry="8" fill="#fff" opacity=".35"/></g><g class="b2"><path d="M70 56 Q73 76 66 92 Q61 106 67 118" fill="none" stroke="#9aa3b2" stroke-width="1.2"/><ellipse cx="70" cy="30" rx="19" ry="24" fill="#2F7DE1"/><path d="M67 54 l3 5 l3 -5z" fill="#2F7DE1"/><ellipse cx="63" cy="21" rx="5" ry="8" fill="#fff" opacity=".35"/></g><g class="b3"><path d="M50 74 Q48 92 52 104 Q55 112 51 118" fill="none" stroke="#9aa3b2" stroke-width="1.2"/><ellipse cx="50" cy="52" rx="17" ry="21" fill="#F5B731"/><path d="M47 73 l3 5 l3 -5z" fill="#F5B731"/><ellipse cx="44" cy="44" rx="4" ry="7" fill="#fff" opacity=".4"/></g></svg>`;
+/* fêtes et jours spéciaux (Québec) : fenêtre en jours avant (b) et après (a) la date ; tag fixe (g) pour les périodes */
+const nthDow=(y,m,dow,n)=>{const d=new Date(y,m,1);const off=(dow-d.getDay()+7)%7;return new Date(y,m,1+off+(n-1)*7)};
+const easter=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)};
+const EVENTS=[
+ {d:y=>new Date(y,0,1),b:0,a:7,g:'Nouvelle année',t:'Bonne et heureuse année!',w:'Que cette nouvelle année vous apporte santé, bonheur et de belles routes.',ic:'🥂',p:['✨','🎉','⭐'],bg:'linear-gradient(120deg,#1E2A4A 0%,#3B2F63 55%,#6B4E9B 100%)',dark:1},
+ {d:y=>new Date(y,1,14),b:7,a:0,t:'Joyeuse Saint-Valentin!',tb:'La Saint-Valentin approche!',w:'Une belle occasion de gâter ceux que vous aimez et de partager de beaux moments.',ic:'💝',p:['❤️','💕','💗'],bg:'linear-gradient(120deg,#FFE3EA 0%,#FFC9D6 55%,#FFE9F0 100%)'},
+ {d:y=>new Date(y,2,8),b:3,a:0,t:'Bonne Journée internationale des droits des femmes!',tb:'Le 8 mars approche!',w:'Nous soulignons la force, le talent et la contribution des femmes d’ici et d’ailleurs.',ic:'💜',p:['💜','🌸','✨'],bg:'linear-gradient(120deg,#F1E6FF 0%,#E2D0FF 55%,#F7EEFF 100%)'},
+ {d:y=>easter(y),b:5,a:1,t:'Joyeuses Pâques!',tb:'Pâques arrive bientôt!',w:'Un beau congé printanier, du chocolat et du bon temps avec ceux qui vous sont chers.',ic:'🐣',p:['🌷','🥚','🌼'],bg:'linear-gradient(120deg,#FFF8D9 0%,#E3F7DF 55%,#E6F2FF 100%)'},
+ {d:y=>nthDow(y,4,0,2),b:7,a:0,t:'Bonne fête des Mères!',tb:'La fête des Mères approche!',w:'À toutes les mamans et à celles qui en jouent le rôle : merci pour tout ce que vous faites.',ic:'💐',p:['🌸','🌷','💗'],bg:'linear-gradient(120deg,#FFE9F1 0%,#FDE2E4 55%,#FFF4E6 100%)'},
+ {d:y=>nthDow(y,5,0,3),b:7,a:0,t:'Bonne fête des Pères!',tb:'La fête des Pères approche!',w:'À tous les papas et à ceux qui en jouent le rôle : merci pour tout ce que vous faites.',ic:'🎁',p:['⭐','💙','🎉'],bg:'linear-gradient(120deg,#E3EEFF 0%,#D7E6F5 55%,#EAF4FF 100%)'},
+ {d:y=>new Date(y,5,24),b:7,a:0,t:'Bonne Fête nationale!',tb:'La Fête nationale approche!',w:'Bonne Saint-Jean à tous! Profitez des festivités, des feux et du début de l’été.',ic:'⚜️',p:['⚜️','💙','✨'],bg:'linear-gradient(120deg,#0B3D91 0%,#1C5CC4 55%,#3B7BE0 100%)',dark:1},
+ {d:y=>new Date(y,6,1),b:4,a:0,t:'Bonne fête du Canada!',tb:'La fête du Canada approche!',w:'Profitez bien de ce congé d’été, des festivités et du beau temps.',ic:'🍁',p:['🍁','✨','🎉'],bg:'linear-gradient(120deg,#FFE5E5 0%,#FFFFFF 55%,#FFE5E5 100%)'},
+ {d:y=>nthDow(y,9,1,2),b:7,a:0,t:'Joyeuse Action de grâce!',tb:'L’Action de grâce approche!',w:'Un beau moment pour célébrer, autour d’un bon repas, ce qui compte vraiment.',ic:'🍂',p:['🍁','🍂','🍃'],bg:'linear-gradient(120deg,#FFEBD2 0%,#FAD7B5 55%,#FFF1DD 100%)'},
+ {d:y=>new Date(y,9,31),b:7,a:0,t:'Joyeuse Halloween!',tb:'L’Halloween approche!',w:'Des citrouilles, des costumes et des bonbons : passez une belle soirée d’Halloween!',ic:'🎃',p:['🍂','🦇','🍬'],bg:'linear-gradient(120deg,#2A1B3D 0%,#4A2C4F 50%,#C2571A 100%)',dark:1},
+ {d:y=>new Date(y,11,25),b:10,a:6,g:'Temps des fêtes',t:'Joyeuses fêtes!',w:'Toute l’équipe vous souhaite un temps des fêtes rempli de joie, de repos et de beaux moments avec ceux que vous aimez.',ic:'🎄',p:['❄️','✨','❄️'],bg:'linear-gradient(120deg,#0F4D3A 0%,#1A6B4F 55%,#B3202A 100%)',dark:1}
+];
+function evNow(){
+  const now=window.__today?new Date(window.__today+'T12:00:00'):new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());let best=null;
+  EVENTS.forEach(e=>[-1,0,1].forEach(o=>{const d=e.d(now.getFullYear()+o),df=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t0)/864e5);if(df<=e.b&&df>=-e.a&&(!best||Math.abs(df)<Math.abs(best.df)))best={e,df}}));
+  return best;
+}
+function evHtml(){
+  if(S.fetes===false)return '';const x=evNow();if(!x)return '';const {e,df}=x;
+  const tag=e.g||(df===0?'Aujourd’hui':df===1?'Demain':df>1?'Dans '+df+' jours':'');
+  const t=df>0&&e.tb&&!e.g?e.tb:e.t;
+  const cf=Array.from({length:14},(z,i)=>`<i class="cf ev-p" style="left:${(i*7.1+2)%100}%;animation-delay:${(i*0.41)%3}s;animation-duration:${3.6+(i%5)*0.5}s">${e.p[i%e.p.length]}</i>`).join('');
+  return `<div class="bd ev${e.dark?' dk':''}" role="note" style="background:${e.bg}">${cf}<div class="ev-ic" aria-hidden="true">${e.ic}</div><div class="bd-tx">${tag?`<span class="bd-k">${tag}</span>`:''}<div class="bd-t">${t}</div><p class="bd-w">${e.w}</p></div></div>`;
+}
+function bdHtml(){
+  const d=bdDiff(S.bday);if(d===null||d>7||d<-7)return '';
+  const cf=Array.from({length:16},(x,i)=>`<i class="cf" style="left:${(i*6.3+3)%100}%;animation-delay:${(i*0.37)%3}s;animation-duration:${3.2+(i%5)*0.45}s;background:${['#E8475F','#2F7DE1','#F5B731','#2BB673','#9B5DE5'][i%5]}"></i>`).join('');
+  let k,t,w;
+  if(d===0){k='Aujourd’hui';t='Joyeux anniversaire!';w='Toute l’équipe vous souhaite une magnifique journée. Que cette nouvelle année vous apporte santé, bonheur et plein de beaux projets.'}
+  else if(d>0){k=d===1?'Demain':'Dans '+d+' jours';t='C’est bientôt votre anniversaire!';w='Nous vous souhaitons à l’avance une très belle fête avec ceux qui vous sont chers, et une année remplie de bonheur et de belles routes.'}
+  else{k=-d===1?'Hier':'Il y a '+(-d)+' jours';t='Oups! Nous avons manqué votre anniversaire de peu';w='Mieux vaut tard que jamais : nous vous souhaitons une année remplie de santé, de bonheur et de belles découvertes.'}
+  return `<div class="bd" role="note">${cf}${BD_SVG}<div class="bd-tx"><span class="bd-k">🎉 ${k}</span><div class="bd-t">${t}</div><p class="bd-w">${w}</p></div></div>`;
 }
 function txFresh(){
   try{const n=clone(DEFAULTS);n.mode=S.mode;['tools','logos','cBrand','cAccent','legal'].forEach(k=>{if(S[k]!==undefined)n[k]=S[k]});if(S.ver!==undefined)n.ver=S.ver;
