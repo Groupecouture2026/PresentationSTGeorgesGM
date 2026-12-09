@@ -1449,6 +1449,25 @@ function setPanel(o){panel.classList.toggle('open',o);$('editBtn').setAttribute(
 const TX_KEY='transactions-en-cours',TX_CUR='transaction-courante',TX_DATA=['proposition-v4','garantie-outil','directive-doc','manque-gagner','remplacement-prix'];
 const txAll=()=>{try{const a=JSON.parse(localStorage.getItem(TX_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&x.data):[]}catch(e){return []}};
 const txPut=a=>{localStorage.setItem(TX_KEY,JSON.stringify(a))};
+/* sauvegarde : toutes les données de la page dans ce navigateur (transactions et réglages), dans un fichier .json */
+function txExport(){
+  const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);d[k]=localStorage.getItem(k)}
+  const n=txAll().length,dt=new Date(),j=x=>String(x).padStart(2,'0'),f='Sauvegarde Proposition client '+dt.getFullYear()+'-'+j(dt.getMonth()+1)+'-'+j(dt.getDate())+' '+j(dt.getHours())+'h'+j(dt.getMinutes())+'.json';
+  const blob=new Blob([JSON.stringify({type:'proposition-client-sauvegarde',v:1,t:dt.getTime(),data:d},null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  return 'Sauvegarde exportée ('+n+' transaction'+(n>1?'s':'')+') : « '+f+' », dans votre dossier Téléchargements.';
+}
+/* importation : les transactions sont fusionnées (la plus récente l'emporte) ; un réglage est remis seulement s'il manque, pour ne rien écraser */
+function txImport(txt){
+  let o;try{o=JSON.parse(txt)}catch(e){return 'Ce fichier n’est pas une sauvegarde valide.'}
+  if(!o||o.type!=='proposition-client-sauvegarde'||!o.data)return 'Ce fichier n’est pas une sauvegarde de Proposition client.';
+  let add=0,upd=0,rest=0;
+  Object.keys(o.data).forEach(k=>{const v=o.data[k];if(typeof v!=='string')return;
+    if(k===TX_KEY){let b=[];try{b=JSON.parse(v)}catch(e){}if(!Array.isArray(b))return;const a=txAll();
+      b.filter(x=>x&&x.id&&x.data).forEach(x=>{const i=a.findIndex(y=>y.id===x.id);if(i<0){a.push(x);add++}else if((x.t||0)>(a[i].t||0)){a[i]=x;upd++}});txPut(a);return}
+    if(k===TX_CUR)return;if(localStorage.getItem(k)===null){localStorage.setItem(k,v);rest++}});
+  return 'Sauvegarde importée : '+add+' transaction'+(add>1?'s':'')+' ajoutée'+(add>1?'s':'')+(upd?', '+upd+' mise'+(upd>1?'s':'')+' à jour':'')+(rest?', '+rest+' réglage'+(rest>1?'s':'')+' restauré'+(rest>1?'s':''):'')+'.';
+}
 const txCurId=()=>{try{return localStorage.getItem(TX_CUR)||''}catch(e){return ''}};
 const txName=()=>{const c=S.client&&S.client!=='Nom du client'?String(S.client).trim():'';return c||'Client sans nom'};
 const txVeh=()=>S.vehicle&&S.vehicle!=='Véhicule'?String(S.vehicle).trim():'';
@@ -1485,9 +1504,14 @@ function txHtml(){
   <p class="hint" id="txDMsg" role="status" style="margin:8px 0 0"></p>
   <p class="mgq" style="margin-top:14px">Transactions enregistrées (${a.length})</p>
   ${a.length?a.map(x=>`<div class="sdp" style="padding:12px 14px;margin-bottom:8px;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap${x.id===id?';border-color:var(--accent)':''}"><div style="flex:1;min-width:160px"><b style="font-size:15px">${esc(x.n)}</b>${x.id===id?' <small style="color:var(--accent);font-weight:600">· affichée</small>':''}<div style="font-size:13px;color:var(--muted)">${[x.v,x.m,txWhen(x.t)].filter(Boolean).map(esc).join(' · ')}</div></div><button type="button" class="btn" data-txopen="${esc(x.id)}">Ouvrir</button><button type="button" class="btn" data-txdel="${esc(x.id)}" style="color:#C8102E">Supprimer</button></div>`).join(''):'<p class="hint">Aucune transaction enregistrée pour l’instant.</p>'}
+  <p class="mgq" style="margin-top:18px">Sauvegarde</p>
+  <div class="sdp" style="padding:14px 16px;gap:10px"><span class="hint" style="margin:0">Avant d’effacer les données du navigateur, exportez une sauvegarde : un fichier avec toutes vos transactions et vos réglages. Importez-la ensuite pour tout retrouver.</span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-txexp>Exporter une sauvegarde</button><button type="button" class="btn" data-tximp>Importer une sauvegarde</button><input type="file" id="txImpF" accept=".json,application/json" hidden></div></div>
+  <p class="hint" id="txBMsg" role="status" style="margin:8px 0 0"></p>
   <p class="sl-fine">« Ouvrir » et « Nouveau client » remplacent ce qui est affiché : enregistrez d’abord si vous voulez le garder. Vos liens, logos et couleurs ne changent pas.</p>`;
 }
 
+document.addEventListener('change',e=>{if(!e.target||e.target.id!=='txImpF')return;const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const m=txImport(String(r.result||''));if(/restauré/.test(m)){sessionStorage.setItem('tx-msg',m);location.reload();return}tb.innerHTML=txHtml();$('txBMsg').textContent=m};r.onerror=()=>{$('txBMsg').textContent='Lecture du fichier impossible.'};r.readAsText(f)});
 function txConfirm(b,label,fn){if(b.dataset.armed){fn();return}b.dataset.armed='1';const o=b.textContent;b.textContent=label;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},3500)}
 function txShow(){if(tov.hidden)openTools();tb.classList.add('wide');tb.innerHTML=txHtml();$('tbX').focus({preventScroll:true})}
 $('txSave').addEventListener('click',()=>{$('txMsg').textContent=txSave(false)});
@@ -1496,6 +1520,8 @@ $('txNew').addEventListener('click',e=>txConfirm(e.currentTarget,'Confirmer : vi
 document.addEventListener('click',e=>{
   if(!e.target.closest||!e.target.closest('#tb'))return;
   if(e.target.closest('[data-tx]')){txShow();return}
+  if(e.target.closest('[data-txexp]')){let m;try{m=txExport()}catch(er){m='Exportation impossible dans ce navigateur.'}$('txBMsg').textContent=m;return}
+  if(e.target.closest('[data-tximp]')){const f=$('txImpF');if(f){f.value='';f.click()}return}
   if(e.target.closest('[data-txsave]')){const m=txSave(false);tb.innerHTML=txHtml();$('txDMsg').textContent=m;return}
   if(e.target.closest('[data-txcopy]')){const m=txSave(true);tb.innerHTML=txHtml();$('txDMsg').textContent=m;return}
   const nw=e.target.closest('[data-txnew]');if(nw){txConfirm(nw,'Confirmer : vider la page',txFresh);return}
